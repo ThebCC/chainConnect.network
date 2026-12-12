@@ -1,0 +1,36 @@
+name: P2P Seed Telemetry Sweep
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run privacy-first P2P crawler
+        run: python p2p-seed/crawler.py
+
+      - name: Commit updated telemetry snapshot
+        run: |
+          git config user.name "chainconnect-bot"
+          git config user.email "bot@chainconnect.network"
+          git add p2p-seed/peers.json p2p-seed/nodes.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(p2p-seed): update dual-chain telemetry snapshot"
+            git push
+          else
+            echo "No telemetry changes to commit."
+          fi

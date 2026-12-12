@@ -1,0 +1,9 @@
+# chainConnect.network — Verified Active Seed Endpoints (2026-12-12T01:12:54Z)
+# Paste into bitconnect.conf or bitconnectx.conf
+# Node operators: add `uacomment=chainconnect-public` to opt into public listing.
+
+# --- Original BitconnectCoin (BCC) ---
+addnode=chainconnect.network
+
+# --- BitconnectX (BCCX) ---
+addnode=chainconnect.network
