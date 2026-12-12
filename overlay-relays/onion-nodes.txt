@@ -1,0 +1,11 @@
+# chainConnect.network — Community Tor (.onion) Overlay Seed List
+# Requires a local Tor daemon (127.0.0.1:9050) or Tor Browser (127.0.0.1:9150).
+# Add `onion=127.0.0.1:9050` alongside any .onion addnode lines below in your .conf file.
+#
+# Operators: Submit a Pull Request to list an always-on v3 .onion relay endpoint.
+
+# --- Original BitconnectCoin (BCC — Port 9239) ---
+# addnode=<v3-onion-address>.onion
+
+# --- BitconnectX (BCCX — Port 33089) ---
+# addnode=<v3-onion-address>.onion

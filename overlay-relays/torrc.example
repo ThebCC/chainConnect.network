@@ -1,0 +1,18 @@
+# chainConnect.network — Tor Hidden Service Relay Template
+# Maps permanent Tor v3 .onion endpoints to local BCC (9239) and BCCX (33089) daemons.
+# No router port forwarding required; physical host IP remains private.
+
+# Local SOCKS5 proxy port for outbound .onion wallet connections
+SocksPort 127.0.0.1:9050
+
+# --- Original BitconnectCoin (BCC) Hidden Service ---
+# On Windows, change path to e.g.: C:\Tor\data\bcc_service\
+HiddenServiceDir /var/lib/tor/chainconnect_bcc_service/
+HiddenServiceVersion 3
+HiddenServicePort 9239 127.0.0.1:9239
+
+# --- BitconnectX (BCCX) Hidden Service ---
+# On Windows, change path to e.g.: C:\Tor\data\bccx_service\
+HiddenServiceDir /var/lib/tor/chainconnect_bccx_service/
+HiddenServiceVersion 3
+HiddenServicePort 33089 127.0.0.1:33089
