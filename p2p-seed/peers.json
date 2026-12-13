@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.0.0",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-12T21:29:50Z",
+  "generated_at_utc": "2026-12-13T11:27:17Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
