@@ -1,0 +1,31 @@
+﻿# ==============================================================================
+# chainConnect.network — Verified Blockchain Bootstrap SHA-256 Checksums
+# Covers: Original BitconnectCoin (BCC) & BitconnectX (BCCX)
+# Format: <sha256>  <filename>
+# ==============================================================================
+#
+# Snapshot Contents & Security Guarantee:
+#   - Archives are hosted via GitHub Releases (up to 2 GB per release asset).
+#   - Packaged strictly with pack_bootstrap.py using an explicit allowlist:
+#       * Original BitconnectCoin (BCC): blk*.dat + txleveldb/
+#       * BitconnectX (BCCX):           blk*.dat + txleveldb/ (or blocks/ + chainstate/)
+#   - NEVER contains wallet.dat, bitconnect.conf, bitconnectx.conf, or peers.dat.
+#
+# How to Verify Before Extracting:
+#   Windows (PowerShell):
+#     Get-FileHash .\bcc-bootstrap-2026-12-13.zip -Algorithm SHA256
+#     Get-FileHash .\bccx-bootstrap-2026-12-13.zip -Algorithm SHA256
+#
+#   Linux / macOS:
+#     sha256sum -c --ignore-missing checksums.sha256
+#     # Or verify an individual archive directly:
+#     sha256sum bcc-bootstrap-2026-12-13.zip
+#     sha256sum bccx-bootstrap-2026-12-13.zip
+#
+# ==============================================================================
+
+# --- Original BitconnectCoin (BCC — P2P Port 9239) ---
+a7c91dccdbdd88d9bdced12e9dc5f780c185db3f5b049bfb2488a7de40433906  bcc-bootstrap-2026-12-13.zip
+
+# --- BitconnectX (BCCX — P2P Port 33089) ---
+8eb7040f9c6f31b4a8334544b5afacf7517a4cd54c3c15b3f0d5e21eaa5fc17d  bccx-bootstrap-2026-12-13.zip
