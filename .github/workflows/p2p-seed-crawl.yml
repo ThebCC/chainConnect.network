@@ -23,13 +23,16 @@ jobs:
       - name: Run privacy-first P2P crawler
         run: python p2p-seed/crawler.py
 
+      - name: Build binary peers.dat snapshots (BCC & BCCX)
+        run: python p2p-seed/build_peers.py
+
       - name: Commit updated telemetry snapshot
         run: |
           git config user.name "chainconnect-bot"
           git config user.email "bot@chainconnect.network"
-          git add p2p-seed/peers.json p2p-seed/nodes.txt
+          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat
           if ! git diff --cached --quiet; then
-            git commit -m "chore(p2p-seed): update dual-chain telemetry snapshot"
+            git commit -m "chore(p2p-seed): update dual-chain telemetry & peers.dat snapshots"
             git push
           else
             echo "No telemetry changes to commit."
