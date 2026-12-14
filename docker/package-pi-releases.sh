@@ -18,7 +18,7 @@ fi
 rm -rf "${OUT_DIR}"
 mkdir -p "${OUT_DIR}"
 
-docker buildx create --name cc-multiarch --use 2>/dev/null || docker buildx use cc-multiarch
+# Native amd64 builder with aarch64-linux-gnu cross-compiler
 
 for ARCH in arm64 amd64; do
   PLATFORM="linux/${ARCH}"
@@ -27,7 +27,7 @@ for ARCH in arm64 amd64; do
 
   echo "[*] Building multi-arch binaries for ${PLATFORM}..."
   docker buildx build \
-    --platform "${PLATFORM}" \
+    --build-arg "TARGET_ARCH=${ARCH}" \
     --target export-binaries \
     --output "type=local,dest=${STAGE_DIR}" \
     -f "${SCRIPT_DIR}/Dockerfile" \
