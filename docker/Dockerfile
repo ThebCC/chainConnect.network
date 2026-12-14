@@ -48,7 +48,7 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
     && cd "db-${BDB_VER}/build_unix" \
     && sed -i 's/__atomic_compare_exchange/__atomic_compare_exchange_db/g' ../dbinc/atomic.h \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
-         ../dist/configure --host=aarch64-linux-gnu --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
+         cp -f /usr/share/misc/config.guess /usr/share/misc/config.sub ../dist/ && ../dist/configure --build=x86_64-linux-gnu --host=aarch64-linux-gnu --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
        else \
          ../dist/configure --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
        fi \
