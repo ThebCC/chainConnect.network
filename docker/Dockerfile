@@ -59,7 +59,7 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
 # 3. Build Original BitconnectCoin (BCC: bitconnectd + bitconnect-qt)
 COPY src/bitconnectcoin-master /src/bcc
 WORKDIR /src/bcc/src
-RUN chmod +x leveldb/build_detect_platform || true \
+RUN mkdir -p obj obj/zerocoin && chmod +x leveldb/build_detect_platform || true \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
          export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
@@ -97,7 +97,7 @@ RUN if [ "$BUILD_ARCH" = "arm64" ]; then \
 # 4. Build BitconnectX (BCCX: bitconnectxd + bitconnectx-qt)
 COPY src/bitconnectx-master /src/bccx
 WORKDIR /src/bccx/src
-RUN chmod +x leveldb/build_detect_platform || true \
+RUN mkdir -p obj obj/zerocoin && chmod +x leveldb/build_detect_platform || true \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
          export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
