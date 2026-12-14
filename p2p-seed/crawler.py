@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """
-chainConnect.network — Privacy-First Dual-Chain P2P Mesh Crawler (v1.0)
+chainConnect.network - Privacy-First Dual-Chain P2P Mesh Crawler (v1.1)
 Targets: Original BitconnectCoin (BCC) & BitconnectX (BCCX)
 
 Architecture & Privacy Guarantees:
 - Zero external dependencies (Python 3.10+ standard library only)
 - Strictly read-only P2P discovery (version -> verack -> getaddr -> addr)
 - Never reads local wallet files, %APPDATA%, or RPC endpoints
-- Never logs, stores, or publishes third-party IP addresses unless the peer
-  explicitly opts in via user agent (`uacomment=chainconnect-public`)
+- Zero residential IP retention: aggregates transport counts (IPv4/IPv6/Tor),
+  protocol versions, and tip consensus in RAM before discarding all non-opt-in IPs
 """
 
 import asyncio
+import base64
 import hashlib
 import ipaddress
 import json
@@ -24,12 +25,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set, Tuple
 
-USER_AGENT = b"/chainConnect.network:1.0/"
+USER_AGENT = b"/chainConnect.network:1.1/"
 OPT_IN_MARKER = "chainconnect-public"
 CONNECT_TIMEOUT = 4.0
 HANDSHAKE_TIMEOUT = 5.0
 MAX_CONCURRENCY = 20
 MAX_PEERS_PER_CHAIN = 250
+ONIONCAT_PREFIX = bytes.fromhex("fd87d87eeb43")
 
 CHAINS = {
     "BCC": {
@@ -95,9 +97,22 @@ def pack_net_addr(ip_str: str, port: int, services: int = 0) -> bytes:
 def unpack_net_addr(buf: bytes, offset: int) -> Tuple[str, int, int]:
     ip_bytes = buf[offset + 8 : offset + 24]
     port = struct.unpack_from(">H", buf, offset + 24)[0]
+    if ip_bytes.startswith(ONIONCAT_PREFIX):
+        onion_b32 = base64.b32encode(ip_bytes[6:]).decode("ascii").lower()
+        return f"{onion_b32}.onion", port, offset + 26
     ip_obj = ipaddress.IPv6Address(ip_bytes)
     ip_str = str(ip_obj.ipv4_mapped) if ip_obj.ipv4_mapped else str(ip_obj)
     return ip_str, port, offset + 26
+
+
+def classify_host(host: str) -> str:
+    if host.endswith(".onion"):
+        return "onion"
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        return "ipv4" if isinstance(ip_obj, ipaddress.IPv4Address) else "ipv6"
+    except ValueError:
+        return "ipv4"
 
 
 def build_message(magic: bytes, command: str, payload: bytes = b"") -> bytes:
@@ -109,21 +124,17 @@ def build_message(magic: bytes, command: str, payload: bytes = b"") -> bytes:
 
 def build_version_payload(protocol_version: int, target_ip: str, target_port: int) -> bytes:
     now = int(time.time())
-    services = 0
     nonce = random.getrandbits(64)
-    start_height = 0
-    relay = False
-
     payload = bytearray()
     payload += struct.pack("<i", protocol_version)
-    payload += struct.pack("<Q", services)
+    payload += struct.pack("<Q", 0)
     payload += struct.pack("<q", now)
     payload += pack_net_addr(target_ip, target_port, services=0)
     payload += pack_net_addr("0.0.0.0", 0, services=0)
     payload += struct.pack("<Q", nonce)
     payload += encode_varint(len(USER_AGENT)) + USER_AGENT
-    payload += struct.pack("<i", start_height)
-    payload += struct.pack("<?", relay)
+    payload += struct.pack("<i", 0)
+    payload += struct.pack("<?", False)
     return bytes(payload)
 
 
@@ -155,11 +166,16 @@ def parse_addr_payload(payload: bytes) -> List[Tuple[str, int]]:
         if len(payload) < offset + 30:
             break
         offset += 4
-        ip_str, port, offset = unpack_net_addr(payload, offset)
+        host_str, port, offset = unpack_net_addr(payload, offset)
+        if port <= 0:
+            continue
+        if host_str.endswith(".onion"):
+            peers.append((host_str, port))
+            continue
         try:
-            ip_obj = ipaddress.ip_address(ip_str)
-            if ip_obj.is_global and port > 0:
-                peers.append((ip_str, port))
+            ip_obj = ipaddress.ip_address(host_str)
+            if ip_obj.is_global:
+                peers.append((host_str, port))
         except ValueError:
             continue
     return peers
@@ -188,6 +204,8 @@ async def read_message(reader: asyncio.StreamReader, expected_magic: bytes) -> T
 async def probe_peer(
     chain_cfg: Dict, ip: str, port: int, sem: asyncio.Semaphore
 ) -> Optional[Tuple[Dict, List[Tuple[str, int]]]]:
+    if ip.endswith(".onion"):
+        return None
     async with sem:
         writer = None
         start_ms = time.perf_counter()
@@ -214,6 +232,7 @@ async def probe_peer(
                     peer_info = {
                         "ip": ip,
                         "port": port,
+                        "transport": classify_host(ip),
                         "latency_ms": latency_ms,
                         **parsed,
                     }
@@ -251,25 +270,22 @@ async def probe_peer(
 def resolve_seeds(chain_cfg: Dict) -> Set[Tuple[str, int]]:
     seeds: Set[Tuple[str, int]] = set()
     default_port = chain_cfg["port"]
-
     for ip in chain_cfg["static_seeds"]:
         seeds.add((ip, default_port))
-
     for host in chain_cfg["dns_seeds"]:
         try:
             infos = socket.getaddrinfo(host, default_port, type=socket.SOCK_STREAM)
             for info in infos:
-                ip_str = info[4][0]
-                seeds.add((ip_str, default_port))
+                seeds.add((info[4][0], default_port))
         except socket.gaierror:
             continue
-
     return seeds
 
 
 async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
     to_visit: Set[Tuple[str, int]] = resolve_seeds(chain_cfg)
     visited: Set[Tuple[str, int]] = set()
+    discovered_onion: Set[Tuple[str, int]] = set()
     reachable: List[Dict] = []
     sem = asyncio.Semaphore(MAX_CONCURRENCY)
 
@@ -277,6 +293,9 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
         batch = []
         while to_visit and len(batch) < MAX_CONCURRENCY and len(visited) < MAX_PEERS_PER_CHAIN:
             target = to_visit.pop()
+            if target[0].endswith(".onion"):
+                discovered_onion.add(target)
+                continue
             if target not in visited:
                 visited.add(target)
                 batch.append(target)
@@ -293,15 +312,30 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
             peer_info, new_peers = res
             reachable.append(peer_info)
             for np in new_peers:
-                if np not in visited:
+                if np[0].endswith(".onion"):
+                    discovered_onion.add(np)
+                elif np not in visited:
                     to_visit.add(np)
 
     heights = [p["start_height"] for p in reachable if p["start_height"] > 0]
-    consensus_height = Counter(heights).most_common(1)[0][0] if heights else 0
+    height_counts = Counter(heights)
+    consensus_height = height_counts.most_common(1)[0][0] if heights else 0
+    best_height = max(heights) if heights else 0
+    height_distribution = {str(h): cnt for h, cnt in height_counts.most_common(5)}
 
+    protocol_versions = {
+        str(pv): cnt
+        for pv, cnt in Counter(p["protocol_version"] for p in reachable).most_common()
+    }
     client_versions = dict(
         Counter(p["subver"].strip("/") for p in reachable if p.get("subver")).most_common()
     )
+
+    transport_breakdown = {
+        "ipv4_reachable": sum(1 for p in reachable if p.get("transport") == "ipv4"),
+        "ipv6_reachable": sum(1 for p in reachable if p.get("transport") == "ipv6"),
+        "onion_advertised": len(discovered_onion),
+    }
 
     public_opt_in_peers = []
     for p in reachable:
@@ -310,6 +344,7 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
                 {
                     "ip": p["ip"],
                     "port": p["port"],
+                    "transport": p.get("transport", "ipv4"),
                     "protocol_version": p["protocol_version"],
                     "subver": p["subver"],
                     "start_height": p["start_height"],
@@ -329,6 +364,7 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
 
     reachable.clear()
     visited.clear()
+    discovered_onion.clear()
 
     return {
         "name": chain_cfg["name"],
@@ -339,6 +375,10 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
         "probed_count": total_probed,
         "reachable_count": total_reachable,
         "consensus_height": consensus_height,
+        "best_height": best_height,
+        "height_distribution": height_distribution,
+        "transport_breakdown": transport_breakdown,
+        "protocol_versions": protocol_versions,
         "client_versions": client_versions,
         "public_opt_in_peers": public_opt_in_peers,
     }
@@ -353,7 +393,7 @@ async def main() -> None:
 
     snapshot = {
         "service": "chainConnect.network",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
         "generated_at_utc": timestamp,
         "chains": {
@@ -364,11 +404,12 @@ async def main() -> None:
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
-    with open(os.path.join(base_dir, "peers.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(base_dir, "peers.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(snapshot, f, indent=2)
+        f.write("\n")
 
     lines = [
-        f"# chainConnect.network — Verified Active Seed Endpoints ({timestamp})",
+        f"# chainConnect.network - Verified Active Seed Endpoints ({timestamp})",
         "# Paste into bitconnect.conf or bitconnectx.conf",
         "# Node operators: add `uacomment=chainconnect-public` to opt into public listing.",
         "",
@@ -388,11 +429,11 @@ async def main() -> None:
         host = f"[{p['ip']}]" if ":" in p["ip"] else p["ip"]
         lines.append(f"addnode={host}:{p['port']}")
 
-    with open(os.path.join(base_dir, "nodes.txt"), "w", encoding="utf-8") as f:
+    with open(os.path.join(base_dir, "nodes.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
 
     print(
-        f"[{timestamp}] Crawl complete — "
+        f"[{timestamp}] Crawl complete - "
         f"BCC: {bcc_res['reachable_count']}/{bcc_res['probed_count']} reachable (tip {bcc_res['consensus_height']}) | "
         f"BCCX: {bccx_res['reachable_count']}/{bccx_res['probed_count']} reachable (tip {bccx_res['consensus_height']})"
     )

@@ -26,13 +26,16 @@ jobs:
       - name: Build binary peers.dat snapshots (BCC & BCCX)
         run: python p2p-seed/build_peers.py
 
+      - name: Render network health & chain-tip monitor
+        run: python network-status/render_status.py
+
       - name: Commit updated telemetry snapshot
         run: |
           git config user.name "chainconnect-bot"
           git config user.email "bot@chainconnect.network"
-          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat
+          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat network-status/health.json STATUS.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore(p2p-seed): update dual-chain telemetry & peers.dat snapshots"
+            git commit -m "chore(telemetry): update dual-chain seeds, peers.dat & network status"
             git push
           else
             echo "No telemetry changes to commit."

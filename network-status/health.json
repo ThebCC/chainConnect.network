@@ -1,0 +1,84 @@
+{
+  "service": "chainConnect.network",
+  "module": "network-status",
+  "version": "1.0.0",
+  "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.",
+  "feeds": {
+    "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
+    "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json"
+  },
+  "updated_at_utc": "2026-12-13T11:27:17Z",
+  "chains": {
+    "BCC": {
+      "name": "Original BitconnectCoin",
+      "ticker": "BCC",
+      "port": 9239,
+      "magic": "32 5e 6f 86",
+      "status": "UNREACHABLE",
+      "badge_label": "0%20Reachable",
+      "badge_color": "lightgrey",
+      "probed_count": 2,
+      "reachable_count": 0,
+      "consensus_height": 0,
+      "best_height": 0,
+      "blocks_since_last_sweep": 0,
+      "height_distribution": {},
+      "transport_breakdown": {
+        "ipv4_reachable": 0,
+        "ipv6_reachable": 0,
+        "onion_advertised": 0
+      },
+      "protocol_versions": {},
+      "client_versions": {},
+      "public_opt_in_count": 0,
+      "alerts": [
+        "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
+      ]
+    },
+    "BCCX": {
+      "name": "BitconnectX",
+      "ticker": "BCCX",
+      "port": 33089,
+      "magic": "b8 08 72 09",
+      "status": "UNREACHABLE",
+      "badge_label": "0%20Reachable",
+      "badge_color": "lightgrey",
+      "probed_count": 2,
+      "reachable_count": 0,
+      "consensus_height": 0,
+      "best_height": 0,
+      "blocks_since_last_sweep": 0,
+      "height_distribution": {},
+      "transport_breakdown": {
+        "ipv4_reachable": 0,
+        "ipv6_reachable": 0,
+        "onion_advertised": 0
+      },
+      "protocol_versions": {},
+      "client_versions": {},
+      "public_opt_in_count": 0,
+      "alerts": [
+        "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
+      ]
+    }
+  },
+  "history": [
+    {
+      "timestamp_utc": "2026-12-13T11:27:17Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        },
+        "BCCX": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        }
+      }
+    }
+  ]
+}
