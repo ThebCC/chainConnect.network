@@ -1,8 +1,8 @@
 {
   "service": "chainConnect.network",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-13T11:27:17Z",
+  "generated_at_utc": "2026-12-14T00:17:40Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -13,6 +13,14 @@
       "probed_count": 2,
       "reachable_count": 0,
       "consensus_height": 0,
+      "best_height": 0,
+      "height_distribution": {},
+      "transport_breakdown": {
+        "ipv4_reachable": 0,
+        "ipv6_reachable": 0,
+        "onion_advertised": 0
+      },
+      "protocol_versions": {},
       "client_versions": {},
       "public_opt_in_peers": []
     },
@@ -25,6 +33,14 @@
       "probed_count": 2,
       "reachable_count": 0,
       "consensus_height": 0,
+      "best_height": 0,
+      "height_distribution": {},
+      "transport_breakdown": {
+        "ipv4_reachable": 0,
+        "ipv6_reachable": 0,
+        "onion_advertised": 0
+      },
+      "protocol_versions": {},
       "client_versions": {},
       "public_opt_in_peers": []
     }
