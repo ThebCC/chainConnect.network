@@ -115,3 +115,9 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 EXPOSE 9239 33089 6080
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+
+FROM scratch AS export-binaries
+COPY --from=builder /src/bcc/src/bitconnectd /bitconnectd
+COPY --from=builder /src/bcc/bitconnect-qt /bitconnect-qt
+COPY --from=builder /src/bccx/src/bitconnectxd /bitconnectxd
+COPY --from=builder /src/bccx/bitconnectx-qt /bitconnectx-qt
