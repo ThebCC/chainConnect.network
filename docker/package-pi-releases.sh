@@ -27,7 +27,7 @@ for ARCH in arm64 amd64; do
 
   echo "[*] Building multi-arch binaries for ${PLATFORM}..."
   docker buildx build \
-    --build-arg "TARGET_ARCH=${ARCH}" \
+    --build-arg "BUILD_ARCH=${ARCH}" \
     --target export-binaries \
     --output "type=local,dest=${STAGE_DIR}" \
     -f "${SCRIPT_DIR}/Dockerfile" \

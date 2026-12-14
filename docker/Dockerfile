@@ -6,7 +6,7 @@
 FROM debian:bookworm-slim AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive
-ARG TARGET_ARCH=amd64
+ARG BUILD_ARCH=amd64
 ARG OPENSSL_VER=1.0.2u
 ARG BDB_VER=4.8.30.NC
 
@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libboost-system-dev libboost-filesystem-dev libboost-program-options-dev \
     libboost-thread-dev libboost-chrono-dev zlib1g-dev \
     qtbase5-dev qttools5-dev-tools libqrencode-dev \
-    && if [ "$TARGET_ARCH" = "arm64" ]; then \
+    && if [ "$BUILD_ARCH" = "arm64" ]; then \
          dpkg --add-architecture arm64 && apt-get update && \
          apt-get install -y --no-install-recommends \
            crossbuild-essential-arm64 \
@@ -31,8 +31,8 @@ WORKDIR /deps
 # 1. Compile OpenSSL 1.0.2u (-j1 avoids OpenSSL 1.0.2 parallel Makefile race)
 RUN curl -fsSL "https://www.openssl.org/source/old/1.0.2/openssl-${OPENSSL_VER}.tar.gz" -o openssl.tar.gz \
     && tar -xzf openssl.tar.gz \
-    && cd "openssl-${OPENSSL_VER}" \
-    && if [ "$TARGET_ARCH" = "arm64" ]; then \
+    && cd "openssl-${OPENSSL_VER}" && unset TARGETARCH \\
+    && if [ "$BUILD_ARCH" = "arm64" ]; then \
          ./Configure linux-aarch64 --cross-compile-prefix=aarch64-linux-gnu- \
            --prefix=/deps/openssl --openssldir=/deps/openssl no-shared no-ssl2 no-ssl3 -fPIC; \
        else \
@@ -47,7 +47,7 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
     && tar -xzf db.tar.gz \
     && cd "db-${BDB_VER}/build_unix" \
     && sed -i 's/__atomic_compare_exchange/__atomic_compare_exchange_db/g' ../dbinc/atomic.h \
-    && if [ "$TARGET_ARCH" = "arm64" ]; then \
+    && if [ "$BUILD_ARCH" = "arm64" ]; then \
          ../dist/configure --host=aarch64-linux-gnu --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
        else \
          ../dist/configure --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
@@ -60,7 +60,7 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
 COPY src/bitconnectcoin-master /src/bcc
 WORKDIR /src/bcc/src
 RUN chmod +x leveldb/build_detect_platform || true \
-    && if [ "$TARGET_ARCH" = "arm64" ]; then \
+    && if [ "$BUILD_ARCH" = "arm64" ]; then \
          export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
          LIB_EXTRA="-L/usr/lib/aarch64-linux-gnu"; \
@@ -78,7 +78,7 @@ RUN chmod +x leveldb/build_detect_platform || true \
     && ${STRIP} bitconnectd
 
 WORKDIR /src/bcc
-RUN if [ "$TARGET_ARCH" = "arm64" ]; then \
+RUN if [ "$BUILD_ARCH" = "arm64" ]; then \
       QMAKE_BIN=/usr/lib/aarch64-linux-gnu/qt5/bin/qmake; \
       STRIP_BIN=aarch64-linux-gnu-strip; \
       LIB_DIR=/usr/lib/aarch64-linux-gnu; \
@@ -98,7 +98,7 @@ RUN if [ "$TARGET_ARCH" = "arm64" ]; then \
 COPY src/bitconnectx-master /src/bccx
 WORKDIR /src/bccx/src
 RUN chmod +x leveldb/build_detect_platform || true \
-    && if [ "$TARGET_ARCH" = "arm64" ]; then \
+    && if [ "$BUILD_ARCH" = "arm64" ]; then \
          export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
          LIB_EXTRA="-L/usr/lib/aarch64-linux-gnu"; \
@@ -116,7 +116,7 @@ RUN chmod +x leveldb/build_detect_platform || true \
     && ${STRIP} bitconnectxd
 
 WORKDIR /src/bccx
-RUN if [ "$TARGET_ARCH" = "arm64" ]; then \
+RUN if [ "$BUILD_ARCH" = "arm64" ]; then \
       QMAKE_BIN=/usr/lib/aarch64-linux-gnu/qt5/bin/qmake; \
       STRIP_BIN=aarch64-linux-gnu-strip; \
       LIB_DIR=/usr/lib/aarch64-linux-gnu; \
