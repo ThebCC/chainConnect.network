@@ -1,0 +1,9 @@
+SocksPort 0.0.0.0:9050
+
+HiddenServiceDir /var/lib/tor/chainconnect_bcc_service/
+HiddenServiceVersion 3
+HiddenServicePort 9239 bcc-relay:9239
+
+HiddenServiceDir /var/lib/tor/chainconnect_bccx_service/
+HiddenServiceVersion 3
+HiddenServicePort 33089 bccx-relay:33089
