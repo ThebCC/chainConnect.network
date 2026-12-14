@@ -31,7 +31,7 @@ WORKDIR /deps
 # 1. Compile OpenSSL 1.0.2u (-j1 avoids OpenSSL 1.0.2 parallel Makefile race)
 RUN curl -fsSL "https://www.openssl.org/source/old/1.0.2/openssl-${OPENSSL_VER}.tar.gz" -o openssl.tar.gz \
     && tar -xzf openssl.tar.gz \
-    && cd "openssl-${OPENSSL_VER}" && unset TARGETARCH \\
+    && cd "openssl-${OPENSSL_VER}" && unset TARGETARCH \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
          ./Configure linux-aarch64 --cross-compile-prefix=aarch64-linux-gnu- \
            --prefix=/deps/openssl --openssldir=/deps/openssl no-shared no-ssl2 no-ssl3 -fPIC; \
