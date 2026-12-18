@@ -2,7 +2,7 @@
 
 ![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-0%20Reachable-lightgrey?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-0-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-0%20Reachable-lightgrey?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-0-FF6B00?style=flat-square)
 
-**Last Automated Sweep (UTC):** `2026-12-18T03:45:42Z` *(runs every 6 hours via GitHub Actions)*
+**Last Automated Sweep (UTC):** `2026-12-18T11:55:22Z` *(runs every 6 hours via GitHub Actions)*
 
 > **Privacy Guarantee:** Tracks non-identifying network vitals only (chain-tip consensus, IPv4/IPv6/Tor transport counts, and protocol versions). Zero residential IP addresses are ever logged or published.
 
@@ -15,7 +15,7 @@
 | **Network Status** | `UNREACHABLE` | `UNREACHABLE` |
 | **Consensus Chain Tip / Best Tip** | `0` / `0` | `0` / `0` |
 | **Blocks Advanced (vs. Prior Sweep)** | `+0` | `+0` |
-| **Reachable / Probed Nodes** | `0 / 2` | `0 / 2` |
+| **Reachable / Probed Nodes** | `0 / 7` | `0 / 7` |
 | **Transport Breakdown (IPv4 / IPv6 / .onion)** | `0` / `0` / `0` | `0` / `0` / `0` |
 | **Protocol Versions** | _None reported_ | _None reported_ |
 | **Observed Client User Agents** | _None reported_ | _None reported_ |
@@ -33,6 +33,7 @@
 
 | Sweep Timestamp (UTC) | BCC Chain Tip | BCC Reachable | BCCX Chain Tip | BCCX Reachable |
 | :--- | :--- | :--- | :--- | :--- |
+| `2026-12-18T11:55:22Z` | `0` | `0` | `0` | `0` |
 | `2026-12-18T03:45:42Z` | `0` | `0` | `0` | `0` |
 | `2026-12-17T21:45:13Z` | `0` | `0` | `0` | `0` |
 | `2026-12-17T12:16:41Z` | `0` | `0` | `0` | `0` |
@@ -42,7 +43,6 @@
 | `2026-12-16T01:51:25Z` | `0` | `0` | `0` | `0` |
 | `2026-12-15T00:20:56Z` | `0` | `0` | `0` | `0` |
 | `2026-12-14T03:08:49Z` | `0` | `0` | `0` | `0` |
-| `2026-12-14T00:17:40Z` | `0` | `0` | `0` | `0` |
 
 ---
 
