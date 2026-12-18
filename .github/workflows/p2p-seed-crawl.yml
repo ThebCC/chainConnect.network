@@ -8,7 +8,7 @@ on:
       debug_peers:
         description: "Enable verbose per-peer debug logs (0 or 1)"
         required: false
-        default: "0"
+        default: "1"
 
 concurrency:
   group: p2p-seed-${{ github.ref }}
@@ -29,14 +29,84 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check external IPv4 reachability for configured seeds
+        env:
+          BCC_SEEDS: ${{ secrets.BCC_SEEDS }}
+          BCCX_SEEDS: ${{ secrets.BCCX_SEEDS }}
+        run: |
+          python - <<'PY'
+          import os, socket
+
+          def check_targets(label, default_port, env_val):
+              targets = [("chainconnect.network", default_port)]
+              if env_val:
+                  for item in env_val.split(","):
+                      item = item.strip()
+                      if not item:
+                          continue
+                      if ":" in item and item.rsplit(":", 1)[1].isdigit():
+                          h, p = item.rsplit(":", 1)
+                          targets.append((h, int(p)))
+                      else:
+                          targets.append((item, default_port))
+              for host, port in targets:
+                  try:
+                      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+                      ips = sorted({i[4][0] for i in infos})
+                  except socket.gaierror as e:
+                      print(f"[{label}] DNS IPv4 fail {host}:{port} -> {e}")
+                      continue
+                  for ip in ips:
+                      s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                      s.settimeout(4.0)
+                      try:
+                          s.connect((ip, port))
+                          print(f"[{label}] TCP IPv4 OPEN  {ip}:{port}")
+                      except OSError as e:
+                          print(f"[{label}] TCP IPv4 FAIL  {ip}:{port} -> errno={e.errno} {e}")
+                      finally:
+                          s.close()
+
+          check_targets("BCC", 9239, os.environ.get("BCC_SEEDS", ""))
+          check_targets("BCCX", 33089, os.environ.get("BCCX_SEEDS", ""))
+          PY
+
       - name: Crawl BCC & BCCX and build peers.dat
         env:
           CHAINCONNECT_DEBUG_PEERS: ${{ inputs.debug_peers || '0' }}
+          CHAINCONNECT_SEEDS_BCC: ${{ secrets.BCC_SEEDS }}
+          CHAINCONNECT_SEEDS_BCCX: ${{ secrets.BCCX_SEEDS }}
         run: |
           python p2p-seed/crawler.py
           python p2p-seed/build_peers.py
 
+      - name: Guard against overwriting good snapshots with 0/0 reachability
+        id: guard
+        run: |
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          data = json.loads(Path("p2p-seed/peers.json").read_text(encoding="utf-8"))
+          chains = data.get("chains", {})
+          bcc_ok = chains.get("BCC", {}).get("reachable_count", 0)
+          bccx_ok = chains.get("BCCX", {}).get("reachable_count", 0)
+          print(f"Reachable counts -> BCC={bcc_ok}, BCCX={bccx_ok}")
+          if bcc_ok == 0 and bccx_ok == 0:
+              print("Skipping commit/push: runner reached 0 peers on both chains.")
+              sys.exit(2)
+          PY
+          rc=$?
+          if [ "$rc" -eq 2 ]; then
+            echo "skip_commit=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          else
+            echo "skip_commit=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Commit updated seed artifacts if changed
+        if: steps.guard.outputs.skip_commit != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
