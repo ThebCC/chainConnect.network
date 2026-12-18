@@ -41,7 +41,7 @@ CHAINS = {
         "magic": bytes.fromhex("325e6f86"),
         "protocol_version": 60013,
         "dns_seeds": ["chainconnect.network"],
-        "static_seeds": [],
+        "static_seeds": ["chainconnect.network"],
     },
     "BCCX": {
         "name": "BitconnectX",
@@ -50,7 +50,7 @@ CHAINS = {
         "magic": bytes.fromhex("b8087209"),
         "protocol_version": 60013,
         "dns_seeds": ["chainconnect.network"],
-        "static_seeds": [],
+        "static_seeds": ["chainconnect.network"],
     },
 }
 
