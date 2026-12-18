@@ -1,9 +1,18 @@
-name: P2P Seed Telemetry Sweep
+name: P2P Seed Crawler
 
 on:
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
+    inputs:
+      debug_peers:
+        description: "Enable verbose per-peer debug logs (0 or 1)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: p2p-seed-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -12,31 +21,31 @@ jobs:
   crawl:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
         with:
-          python-version: "3.12"
+          fetch-depth: 0
 
-      - name: Run privacy-first P2P crawler
-        run: python p2p-seed/crawler.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-      - name: Build binary peers.dat snapshots (BCC & BCCX)
-        run: python p2p-seed/build_peers.py
-
-      - name: Render network health & chain-tip monitor
-        run: python network-status/render_status.py
-
-      - name: Commit updated telemetry snapshot
+      - name: Crawl BCC & BCCX and build peers.dat
+        env:
+          CHAINCONNECT_DEBUG_PEERS: ${{ inputs.debug_peers || '0' }}
         run: |
-          git config user.name "chainconnect-bot"
-          git config user.email "bot@chainconnect.network"
-          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat network-status/health.json STATUS.md
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(telemetry): update dual-chain seeds, peers.dat & network status"
-            git push
-          else
-            echo "No telemetry changes to commit."
+          python p2p-seed/crawler.py
+          python p2p-seed/build_peers.py
+
+      - name: Commit updated seed artifacts if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat
+          if git diff --cached --quiet; then
+            echo "No p2p-seed artifact changes to commit."
+            exit 0
           fi
+          git commit -m "chore(p2p-seed): refresh dual-chain snapshot"
+          git fetch origin master
+          git rebase origin/master
+          git push origin HEAD:master
