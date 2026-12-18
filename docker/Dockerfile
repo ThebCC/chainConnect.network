@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # chainConnect.network - Multi-Architecture Build (linux/amd64 & Raspberry Pi linux/arm64)
-# Uses native gcc-aarch64-linux-gnu cross-compilation for arm64 (10x faster, zero QEMU segfaults)
-# Zero consensus changes. Zero hard forks.
+# Native gcc-aarch64-linux-gnu cross-compilation for arm64 (fast, zero QEMU segfaults)
+# Zero consensus changes. Zero hard forks. Zero RPC required.
 
 FROM debian:bookworm-slim AS builder
 
@@ -11,7 +11,7 @@ ARG OPENSSL_VER=1.0.2u
 ARG BDB_VER=4.8.30.NC
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates curl wget perl pkg-config \
+    build-essential ca-certificates python3 autotools-dev curl wget perl pkg-config \
     libboost-system-dev libboost-filesystem-dev libboost-program-options-dev \
     libboost-thread-dev libboost-chrono-dev zlib1g-dev \
     qtbase5-dev qttools5-dev-tools libqrencode-dev \
@@ -48,7 +48,9 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
     && cd "db-${BDB_VER}/build_unix" \
     && sed -i 's/__atomic_compare_exchange/__atomic_compare_exchange_db/g' ../dbinc/atomic.h \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
-         curl -fsSL "https://git.savannah.gnu.org/cgit/config.git/plain/config.guess" -o ../dist/config.guess && curl -fsSL "https://git.savannah.gnu.org/cgit/config.git/plain/config.sub" -o ../dist/config.sub && ../dist/configure --build=x86_64-linux-gnu --host=aarch64-linux-gnu --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
+         curl -fsSL "https://git.savannah.gnu.org/cgit/config.git/plain/config.guess" -o ../dist/config.guess \
+         && curl -fsSL "https://git.savannah.gnu.org/cgit/config.git/plain/config.sub" -o ../dist/config.sub \
+         && ../dist/configure --build=x86_64-linux-gnu --host=aarch64-linux-gnu --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
        else \
          ../dist/configure --enable-cxx --disable-shared --with-pic --prefix=/deps/bdb48; \
        fi \
@@ -59,76 +61,100 @@ RUN curl -fsSL "https://download.oracle.com/berkeley-db/db-${BDB_VER}.tar.gz" -o
 # 3. Build Original BitconnectCoin (BCC: bitconnectd + bitconnect-qt)
 COPY src/bitconnectcoin-master /src/bcc
 WORKDIR /src/bcc/src
-RUN mkdir -p obj obj/zerocoin && chmod +x leveldb/build_detect_platform || true \
+RUN rm -rf obj obj/zerocoin leveldb/*.a leveldb/db/*.o leveldb/util/*.o leveldb/table/*.o leveldb/helpers/memenv/*.o \
+    && mkdir -p obj obj/zerocoin \
+    && sed -i 's/\r$//' ../share/genbuild.sh leveldb/build_detect_platform || true \
+    && chmod +x ../share/genbuild.sh leveldb/build_detect_platform || true \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
-         export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
+         CC_BIN=aarch64-linux-gnu-gcc; CXX_BIN=aarch64-linux-gnu-g++; AR_BIN=aarch64-linux-gnu-ar; RANLIB_BIN=aarch64-linux-gnu-ranlib; STRIP_BIN=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
          LIB_EXTRA="-L/usr/lib/aarch64-linux-gnu"; \
        else \
-         export STRIP=strip; INC_EXTRA=""; LIB_EXTRA=""; \
+         CC_BIN=gcc; CXX_BIN=g++; AR_BIN=ar; RANLIB_BIN=ranlib; STRIP_BIN=strip; \
+         INC_EXTRA=""; LIB_EXTRA=""; \
        fi \
+        && sed -i 's|#elif defined(ARCH_CPU_PPC_FAMILY)|#elif defined(__aarch64__) \&\& defined(__GNUC__)\ninline void MemoryBarrier() { __sync_synchronize(); }\n#define LEVELDB_HAVE_MEMORY_BARRIER\n#elif defined(ARCH_CPU_PPC_FAMILY)|' leveldb/port/atomic_pointer.h \
+    && make -C leveldb libleveldb.a libmemenv.a -j"$(nproc)" \
+       TARGET_OS=Linux CC="${CC_BIN}" CXX="${CXX_BIN}" AR="${AR_BIN}" RANLIB="${RANLIB_BIN}" \
+       OPT="-O2 -fPIC -DLEVELDB_PLATFORM_POSIX" \
+        && python3 -c 'import pathlib; p=pathlib.Path("bitcoinrpc.cpp"); s=p.read_text(errors="ignore"); s=s.replace("ssl::context context(io_service, ssl::context::sslv23);", "ssl::context context(ssl::context::sslv23);").replace("context.impl()", "context.native_handle()").replace("acceptor->get_io_service()", "static_cast<boost::asio::io_context&>(acceptor->get_executor().context())").replace("stream.get_io_service()", "static_cast<boost::asio::io_context&>(stream.get_executor().context())"); p.write_text(s)' \
     && make -f makefile.unix -j"$(nproc)" \
+       CC="${CC_BIN}" CXX="${CXX_BIN}" LINK="${CXX_BIN}" AR="${AR_BIN}" RANLIB="${RANLIB_BIN}" \
        USE_UPNP=- \
        BDB_INCLUDE_PATH=/deps/bdb48/include \
        BDB_LIB_PATH=/deps/bdb48/lib \
        OPENSSL_INCLUDE_PATH=/deps/openssl/include \
        OPENSSL_LIB_PATH=/deps/openssl/lib \
        CXXFLAGS="-O2 -std=gnu++11 -fpermissive -fPIC ${INC_EXTRA}" \
-       LDFLAGS="${LIB_EXTRA}" \
-    && ${STRIP} bitconnectd
+       LDFLAGS="${LIB_EXTRA} -lboost_chrono" \
+    && ${STRIP_BIN} bitconnectd
 
 WORKDIR /src/bcc
 RUN if [ "$BUILD_ARCH" = "arm64" ]; then \
       QMAKE_BIN=/usr/lib/aarch64-linux-gnu/qt5/bin/qmake; \
-      STRIP_BIN=aarch64-linux-gnu-strip; \
+      CC_BIN=aarch64-linux-gnu-gcc; CXX_BIN=aarch64-linux-gnu-g++; AR_BIN=aarch64-linux-gnu-ar; RANLIB_BIN=aarch64-linux-gnu-ranlib; STRIP_BIN=aarch64-linux-gnu-strip; \
       LIB_DIR=/usr/lib/aarch64-linux-gnu; \
     else \
-      QMAKE_BIN=qmake; STRIP_BIN=strip; LIB_DIR=/usr/lib; \
+      QMAKE_BIN=qmake; CC_BIN=gcc; CXX_BIN=g++; AR_BIN=ar; RANLIB_BIN=ranlib; STRIP_BIN=strip; LIB_DIR=/usr/lib; \
     fi \
-    && ${QMAKE_BIN} bitconnect-qt.pro \
+    && sed -i "s/genleveldb\.depends = FORCE/genleveldb.depends =/" bitconnect-qt.pro && ${QMAKE_BIN} bitconnect-qt.pro \
+       "QMAKE_CC=${CC_BIN}" "QMAKE_CXX=${CXX_BIN}" "QMAKE_LINK=${CXX_BIN}" \
+       "QMAKE_AR=${AR_BIN} cqs" "QMAKE_RANLIB=${RANLIB_BIN}" \
        "USE_UPNP=-" "BOOST_LIB_SUFFIX=" "BDB_LIB_SUFFIX=" \
        "BOOST_INCLUDE_PATH=/usr/include" "BOOST_LIB_PATH=${LIB_DIR}" \
        "BDB_INCLUDE_PATH=/deps/bdb48/include" "BDB_LIB_PATH=/deps/bdb48/lib" \
        "OPENSSL_INCLUDE_PATH=/deps/openssl/include" "OPENSSL_LIB_PATH=/deps/openssl/lib" \
-       "QMAKE_CXXFLAGS+=-std=gnu++11 -fpermissive" \
+       "INCLUDEPATH+=/deps/openssl/include /deps/bdb48/include /usr/include/aarch64-linux-gnu" "QMAKE_CXXFLAGS+=-std=gnu++11 -fpermissive -DBOOST_BIND_GLOBAL_PLACEHOLDERS" "LIBS+=-L/deps/openssl/lib -L/deps/bdb48/lib -lboost_chrono" \
     && make -j"$(nproc)" \
     && ${STRIP_BIN} bitconnect-qt
 
 # 4. Build BitconnectX (BCCX: bitconnectxd + bitconnectx-qt)
 COPY src/bitconnectx-master /src/bccx
 WORKDIR /src/bccx/src
-RUN mkdir -p obj obj/zerocoin && chmod +x leveldb/build_detect_platform || true \
+RUN rm -rf obj obj/zerocoin leveldb/*.a leveldb/db/*.o leveldb/util/*.o leveldb/table/*.o leveldb/helpers/memenv/*.o \
+    && mkdir -p obj obj/zerocoin \
+    && sed -i 's/\r$//' ../share/genbuild.sh leveldb/build_detect_platform || true \
+    && chmod +x ../share/genbuild.sh leveldb/build_detect_platform || true \
     && if [ "$BUILD_ARCH" = "arm64" ]; then \
-         export CC=aarch64-linux-gnu-gcc CXX=aarch64-linux-gnu-g++ AR=aarch64-linux-gnu-ar RANLIB=aarch64-linux-gnu-ranlib STRIP=aarch64-linux-gnu-strip; \
+         CC_BIN=aarch64-linux-gnu-gcc; CXX_BIN=aarch64-linux-gnu-g++; AR_BIN=aarch64-linux-gnu-ar; RANLIB_BIN=aarch64-linux-gnu-ranlib; STRIP_BIN=aarch64-linux-gnu-strip; \
          INC_EXTRA="-I/usr/include/aarch64-linux-gnu"; \
          LIB_EXTRA="-L/usr/lib/aarch64-linux-gnu"; \
        else \
-         export STRIP=strip; INC_EXTRA=""; LIB_EXTRA=""; \
+         CC_BIN=gcc; CXX_BIN=g++; AR_BIN=ar; RANLIB_BIN=ranlib; STRIP_BIN=strip; \
+         INC_EXTRA=""; LIB_EXTRA=""; \
        fi \
+        && sed -i 's|#elif defined(ARCH_CPU_PPC_FAMILY)|#elif defined(__aarch64__) \&\& defined(__GNUC__)\ninline void MemoryBarrier() { __sync_synchronize(); }\n#define LEVELDB_HAVE_MEMORY_BARRIER\n#elif defined(ARCH_CPU_PPC_FAMILY)|' leveldb/port/atomic_pointer.h \
+    && make -C leveldb libleveldb.a libmemenv.a -j"$(nproc)" \
+       TARGET_OS=Linux CC="${CC_BIN}" CXX="${CXX_BIN}" AR="${AR_BIN}" RANLIB="${RANLIB_BIN}" \
+       OPT="-O2 -fPIC -DLEVELDB_PLATFORM_POSIX" \
+        && python3 -c 'import pathlib; p=pathlib.Path("bitcoinrpc.cpp"); s=p.read_text(errors="ignore"); s=s.replace("ssl::context context(io_service, ssl::context::sslv23);", "ssl::context context(ssl::context::sslv23);").replace("context.impl()", "context.native_handle()").replace("acceptor->get_io_service()", "static_cast<boost::asio::io_context&>(acceptor->get_executor().context())").replace("stream.get_io_service()", "static_cast<boost::asio::io_context&>(stream.get_executor().context())"); p.write_text(s)' \
     && make -f makefile.unix -j"$(nproc)" \
+       CC="${CC_BIN}" CXX="${CXX_BIN}" LINK="${CXX_BIN}" AR="${AR_BIN}" RANLIB="${RANLIB_BIN}" \
        USE_UPNP=- \
        BDB_INCLUDE_PATH=/deps/bdb48/include \
        BDB_LIB_PATH=/deps/bdb48/lib \
        OPENSSL_INCLUDE_PATH=/deps/openssl/include \
        OPENSSL_LIB_PATH=/deps/openssl/lib \
        CXXFLAGS="-O2 -std=gnu++11 -fpermissive -fPIC ${INC_EXTRA}" \
-       LDFLAGS="${LIB_EXTRA}" \
-    && ${STRIP} bitconnectxd
+       LDFLAGS="${LIB_EXTRA} -lboost_chrono" \
+    && ${STRIP_BIN} bitconnectxd
 
 WORKDIR /src/bccx
 RUN if [ "$BUILD_ARCH" = "arm64" ]; then \
       QMAKE_BIN=/usr/lib/aarch64-linux-gnu/qt5/bin/qmake; \
-      STRIP_BIN=aarch64-linux-gnu-strip; \
+      CC_BIN=aarch64-linux-gnu-gcc; CXX_BIN=aarch64-linux-gnu-g++; AR_BIN=aarch64-linux-gnu-ar; RANLIB_BIN=aarch64-linux-gnu-ranlib; STRIP_BIN=aarch64-linux-gnu-strip; \
       LIB_DIR=/usr/lib/aarch64-linux-gnu; \
     else \
-      QMAKE_BIN=qmake; STRIP_BIN=strip; LIB_DIR=/usr/lib; \
+      QMAKE_BIN=qmake; CC_BIN=gcc; CXX_BIN=g++; AR_BIN=ar; RANLIB_BIN=ranlib; STRIP_BIN=strip; LIB_DIR=/usr/lib; \
     fi \
-    && ${QMAKE_BIN} bitconnectx-qt.pro \
+    && sed -i "s/genleveldb\.depends = FORCE/genleveldb.depends =/" bitconnectx-qt.pro && ${QMAKE_BIN} bitconnectx-qt.pro \
+       "QMAKE_CC=${CC_BIN}" "QMAKE_CXX=${CXX_BIN}" "QMAKE_LINK=${CXX_BIN}" \
+       "QMAKE_AR=${AR_BIN} cqs" "QMAKE_RANLIB=${RANLIB_BIN}" \
        "USE_UPNP=-" "BOOST_LIB_SUFFIX=" "BDB_LIB_SUFFIX=" \
        "BOOST_INCLUDE_PATH=/usr/include" "BOOST_LIB_PATH=${LIB_DIR}" \
        "BDB_INCLUDE_PATH=/deps/bdb48/include" "BDB_LIB_PATH=/deps/bdb48/lib" \
        "OPENSSL_INCLUDE_PATH=/deps/openssl/include" "OPENSSL_LIB_PATH=/deps/openssl/lib" \
-       "QMAKE_CXXFLAGS+=-std=gnu++11 -fpermissive" \
+       "INCLUDEPATH+=/deps/openssl/include /deps/bdb48/include /usr/include/aarch64-linux-gnu" "QMAKE_CXXFLAGS+=-std=gnu++11 -fpermissive -DBOOST_BIND_GLOBAL_PLACEHOLDERS" "LIBS+=-L/deps/openssl/lib -L/deps/bdb48/lib -lboost_chrono" \
     && make -j"$(nproc)" \
     && ${STRIP_BIN} bitconnectx-qt
 
@@ -153,7 +179,7 @@ COPY --from=builder /src/bcc/bitconnect-qt /usr/local/bin/bitconnect-qt
 COPY --from=builder /src/bccx/src/bitconnectxd /usr/local/bin/bitconnectxd
 COPY --from=builder /src/bccx/bitconnectx-qt /usr/local/bin/bitconnectx-qt
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 9239 33089 6080
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

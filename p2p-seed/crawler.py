@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-chainConnect.network - Privacy-First Dual-Chain P2P Mesh Crawler (v1.1)
+chainConnect.network - Privacy-First Dual-Chain P2P Mesh Crawler (v1.2.1)
 Targets: Original BitconnectCoin (BCC) & BitconnectX (BCCX)
 
 Architecture & Privacy Guarantees:
@@ -25,8 +25,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set, Tuple
 
-USER_AGENT = b"/chainConnect.network:1.1/"
+USER_AGENT = b"/chainConnect.network:1.2/"
 OPT_IN_MARKER = "chainconnect-public"
+DEBUG_PEERS = os.environ.get("CHAINCONNECT_DEBUG_PEERS", "").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+)
 CONNECT_TIMEOUT = 4.0
 HANDSHAKE_TIMEOUT = 5.0
 MAX_CONCURRENCY = 20
@@ -40,8 +45,9 @@ CHAINS = {
         "port": 9239,
         "magic": bytes.fromhex("325e6f86"),
         "protocol_version": 60013,
-        "dns_seeds": ["chainconnect.network"],
+        "dns_seeds": ["chainconnect.network", "198.211.115.116", "159.65.9.178", "216.146.43.70", "74.208.43.192"],
         "static_seeds": [],
+        "env_seeds": "CHAINCONNECT_SEEDS_BCC",
     },
     "BCCX": {
         "name": "BitconnectX",
@@ -49,8 +55,9 @@ CHAINS = {
         "port": 33089,
         "magic": bytes.fromhex("b8087209"),
         "protocol_version": 60013,
-        "dns_seeds": ["chainconnect.network"],
+        "dns_seeds": ["chainconnect.network", "198.211.115.116", "159.65.9.178", "216.146.43.70", "74.208.43.192"],
         "static_seeds": [],
+        "env_seeds": "CHAINCONNECT_SEEDS_BCCX",
     },
 }
 
@@ -189,21 +196,27 @@ async def read_message(reader: asyncio.StreamReader, expected_magic: bytes) -> T
     header = await read_exact(reader, 24)
     magic = header[:4]
     if magic != expected_magic:
-        raise ValueError(f"Magic mismatch: {magic.hex()} != {expected_magic.hex()}")
+        raise ValueError(f"MAGIC_MISMATCH:{magic.hex()}")
     command = header[4:16].rstrip(b"\x00").decode("ascii", errors="replace")
     length = struct.unpack("<I", header[16:20])[0]
     checksum = header[20:24]
     if length > 2_000_000:
-        raise ValueError(f"Oversized message: {length}")
+        raise ValueError(f"OVERSIZED:{length}")
     payload = await read_exact(reader, length) if length > 0 else b""
     if double_sha256(payload)[:4] != checksum:
-        raise ValueError("Invalid message checksum")
+        raise ValueError("CHECKSUM_FAIL")
     return command, payload
 
 
+def log_debug(chain_ticker: str, ip: str, port: int, reason: str) -> None:
+    if DEBUG_PEERS:
+        print(f"[dbg:{chain_ticker}] {ip}:{port} -> {reason}", flush=True)
+
+
 async def probe_peer(
-    chain_cfg: Dict, ip: str, port: int, sem: asyncio.Semaphore
+    chain_cfg: Dict, ip: str, port: int, sem: asyncio.Semaphore, diag: Counter
 ) -> Optional[Tuple[Dict, List[Tuple[str, int]]]]:
+    ticker = chain_cfg["ticker"]
     if ip.endswith(".onion"):
         return None
     async with sem:
@@ -213,8 +226,17 @@ async def probe_peer(
             reader, writer = await asyncio.wait_for(
                 asyncio.open_connection(ip, port), timeout=CONNECT_TIMEOUT
             )
-            latency_ms = round((time.perf_counter() - start_ms) * 1000, 1)
+        except asyncio.TimeoutError:
+            diag["connect_timeout"] += 1
+            log_debug(ticker, ip, port, "connect_timeout")
+            return None
+        except OSError as e:
+            diag["connect_refused_or_err"] += 1
+            log_debug(ticker, ip, port, f"connect_err({e.errno}): {e.strerror}")
+            return None
 
+        try:
+            latency_ms = round((time.perf_counter() - start_ms) * 1000, 1)
             ver_payload = build_version_payload(chain_cfg["protocol_version"], ip, port)
             writer.write(build_message(chain_cfg["magic"], "version", ver_payload))
             await writer.drain()
@@ -254,9 +276,34 @@ async def probe_peer(
                     break
 
             if peer_info:
+                diag["ok"] += 1
+                log_debug(
+                    ticker,
+                    ip,
+                    port,
+                    f"ok height={peer_info['start_height']} subver={peer_info['subver']!r}",
+                )
                 return peer_info, discovered
+            diag["no_version"] += 1
+            log_debug(ticker, ip, port, "no_version")
             return None
-        except Exception:
+        except asyncio.TimeoutError:
+            diag["handshake_timeout"] += 1
+            log_debug(ticker, ip, port, "handshake_timeout")
+            return None
+        except ValueError as e:
+            msg = str(e)
+            if msg.startswith("MAGIC_MISMATCH"):
+                diag["magic_mismatch"] += 1
+            elif msg == "CHECKSUM_FAIL":
+                diag["checksum_fail"] += 1
+            else:
+                diag["protocol_error"] += 1
+            log_debug(ticker, ip, port, msg)
+            return None
+        except Exception as e:
+            diag["other_error"] += 1
+            log_debug(ticker, ip, port, f"other_error: {type(e).__name__}: {e}")
             return None
         finally:
             if writer is not None:
@@ -267,11 +314,32 @@ async def probe_peer(
                     pass
 
 
+def parse_seed_entry(entry: str, default_port: int) -> Tuple[str, int]:
+    host = entry.strip()
+    port = default_port
+    if host.startswith("[") and "]:" in host:
+        h_part, p_part = host[1:].split("]:", 1)
+        return h_part, int(p_part)
+    if ":" in host and host.count(":") == 1:
+        h_part, p_part = host.split(":", 1)
+        if p_part.isdigit():
+            return h_part, int(p_part)
+    return host, port
+
+
 def resolve_seeds(chain_cfg: Dict) -> Set[Tuple[str, int]]:
     seeds: Set[Tuple[str, int]] = set()
     default_port = chain_cfg["port"]
+
     for ip in chain_cfg["static_seeds"]:
-        seeds.add((ip, default_port))
+        seeds.add(parse_seed_entry(ip, default_port))
+
+    env_val = os.environ.get(chain_cfg.get("env_seeds", ""), "").strip()
+    if env_val:
+        for item in env_val.split(","):
+            if item.strip():
+                seeds.add(parse_seed_entry(item, default_port))
+
     for host in chain_cfg["dns_seeds"]:
         try:
             infos = socket.getaddrinfo(host, default_port, type=socket.SOCK_STREAM)
@@ -279,14 +347,16 @@ def resolve_seeds(chain_cfg: Dict) -> Set[Tuple[str, int]]:
                 seeds.add((info[4][0], default_port))
         except socket.gaierror:
             continue
+
     return seeds
 
 
-async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
+async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Tuple[Dict, Dict[str, int]]:
     to_visit: Set[Tuple[str, int]] = resolve_seeds(chain_cfg)
     visited: Set[Tuple[str, int]] = set()
     discovered_onion: Set[Tuple[str, int]] = set()
     reachable: List[Dict] = []
+    diag: Counter = Counter()
     sem = asyncio.Semaphore(MAX_CONCURRENCY)
 
     while to_visit and len(visited) < MAX_PEERS_PER_CHAIN:
@@ -304,7 +374,7 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
             break
 
         results = await asyncio.gather(
-            *(probe_peer(chain_cfg, ip, port, sem) for ip, port in batch)
+            *(probe_peer(chain_cfg, ip, port, sem, diag) for ip, port in batch)
         )
         for res in results:
             if res is None:
@@ -366,34 +436,37 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Dict:
     visited.clear()
     discovered_onion.clear()
 
-    return {
-        "name": chain_cfg["name"],
-        "ticker": chain_cfg["ticker"],
-        "port": chain_cfg["port"],
-        "protocol_version": chain_cfg["protocol_version"],
-        "magic": chain_cfg["magic"].hex(),
-        "probed_count": total_probed,
-        "reachable_count": total_reachable,
-        "consensus_height": consensus_height,
-        "best_height": best_height,
-        "height_distribution": height_distribution,
-        "transport_breakdown": transport_breakdown,
-        "protocol_versions": protocol_versions,
-        "client_versions": client_versions,
-        "public_opt_in_peers": public_opt_in_peers,
-    }
+    return (
+        {
+            "name": chain_cfg["name"],
+            "ticker": chain_cfg["ticker"],
+            "port": chain_cfg["port"],
+            "protocol_version": chain_cfg["protocol_version"],
+            "magic": chain_cfg["magic"].hex(),
+            "probed_count": total_probed,
+            "reachable_count": total_reachable,
+            "consensus_height": consensus_height,
+            "best_height": best_height,
+            "height_distribution": height_distribution,
+            "transport_breakdown": transport_breakdown,
+            "protocol_versions": protocol_versions,
+            "client_versions": client_versions,
+            "public_opt_in_peers": public_opt_in_peers,
+        },
+        dict(diag),
+    )
 
 
 async def main() -> None:
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    bcc_res, bccx_res = await asyncio.gather(
+    (bcc_res, bcc_diag), (bccx_res, bccx_diag) = await asyncio.gather(
         crawl_chain("BCC", CHAINS["BCC"]),
         crawl_chain("BCCX", CHAINS["BCCX"]),
     )
 
     snapshot = {
         "service": "chainConnect.network",
-        "version": "1.1.0",
+        "version": "1.2.1",
         "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
         "generated_at_utc": timestamp,
         "chains": {
@@ -434,8 +507,8 @@ async def main() -> None:
 
     print(
         f"[{timestamp}] Crawl complete - "
-        f"BCC: {bcc_res['reachable_count']}/{bcc_res['probed_count']} reachable (tip {bcc_res['consensus_height']}) | "
-        f"BCCX: {bccx_res['reachable_count']}/{bccx_res['probed_count']} reachable (tip {bccx_res['consensus_height']})"
+        f"BCC: {bcc_res['reachable_count']}/{bcc_res['probed_count']} reachable (tip {bcc_res['consensus_height']}) diag={bcc_diag} | "
+        f"BCCX: {bccx_res['reachable_count']}/{bccx_res['probed_count']} reachable (tip {bccx_res['consensus_height']}) diag={bccx_diag}"
     )
 
 

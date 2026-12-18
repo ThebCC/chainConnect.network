@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# chainConnect.network - Multi-Architecture Release Packager
+# chainConnect.network - Multi-Architecture Release Packager & Pi Installer Bundle
 # Builds ready-to-run Raspberry Pi (linux/arm64) & Linux (linux/amd64) release bundles
-# containing bitconnect-qt, bitconnectd, bitconnectx-qt, bitconnectxd + 1-click Pi desktop installer.
+# containing bitconnect-qt, bitconnectd, bitconnectx-qt, bitconnectxd + 1-click Pi installer.
+# Zero consensus changes. Zero hard forks. Zero RPC required.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -15,23 +16,26 @@ if [[ ! -d "${SCRIPT_DIR}/src/bitconnectcoin-master" || ! -d "${SCRIPT_DIR}/src/
   exit 1
 fi
 
-rm -rf "${OUT_DIR}"
-mkdir -p "${OUT_DIR}"
-
-# Native amd64 builder with aarch64-linux-gnu cross-compiler
+# Stage build context into native Linux /tmp for 10x faster Docker context loading on WSL2
+FAST_CTX="/tmp/chainconnect-docker-ctx"
+rm -rf "${FAST_CTX}" "${OUT_DIR}"
+mkdir -p "${FAST_CTX}" "${OUT_DIR}"
+tar -C "${SCRIPT_DIR}" -cf - . | tar -C "${FAST_CTX}" -xf -
 
 for ARCH in arm64 amd64; do
   PLATFORM="linux/${ARCH}"
-  STAGE_DIR="${OUT_DIR}/stage-${ARCH}"
+  STAGE_DIR="/tmp/chainconnect-stage-${ARCH}"
+  rm -rf "${STAGE_DIR}"
   mkdir -p "${STAGE_DIR}"
 
   echo "[*] Building multi-arch binaries for ${PLATFORM}..."
   docker buildx build \
+    --progress=plain \
     --build-arg "BUILD_ARCH=${ARCH}" \
     --target export-binaries \
     --output "type=local,dest=${STAGE_DIR}" \
-    -f "${SCRIPT_DIR}/Dockerfile" \
-    "${SCRIPT_DIR}"
+    -f "${FAST_CTX}/Dockerfile" \
+    "${FAST_CTX}"
 
   for CHAIN in bcc bccx; do
     if [[ "${CHAIN}" == "bcc" ]]; then
@@ -54,10 +58,13 @@ for ARCH in arm64 amd64; do
       PEERS_FILE="peers-bccx.dat"
     fi
 
-    BUNDLE_DIR="${OUT_DIR}/${PKG_NAME}"
+    BUNDLE_DIR="/tmp/${PKG_NAME}"
+    rm -rf "${BUNDLE_DIR}"
     mkdir -p "${BUNDLE_DIR}"
     cp "${STAGE_DIR}/${BIN_QT}" "${STAGE_DIR}/${BIN_D}" "${BUNDLE_DIR}/"
-    cp "${REPO_ROOT}/p2p-seed/${PEERS_FILE}" "${BUNDLE_DIR}/peers.dat"
+    if [[ -f "${REPO_ROOT}/p2p-seed/${PEERS_FILE}" ]]; then
+      cp "${REPO_ROOT}/p2p-seed/${PEERS_FILE}" "${BUNDLE_DIR}/peers.dat"
+    fi
     chmod +x "${BUNDLE_DIR}/${BIN_QT}" "${BUNDLE_DIR}/${BIN_D}"
 
     cat > "${BUNDLE_DIR}/install-pi.sh" <<EOF
@@ -77,7 +84,7 @@ mkdir -p "\${DATA_DIR}"
 if [[ ! -f "\${DATA_DIR}/${CONF_NAME}" ]]; then
   printf "listen=1\naddnode=chainconnect.network\n" > "\${DATA_DIR}/${CONF_NAME}"
 fi
-if [[ ! -f "\${DATA_DIR}/peers.dat" ]]; then
+if [[ -f "\${DIR}/peers.dat" && ! -f "\${DATA_DIR}/peers.dat" ]]; then
   cp "\${DIR}/peers.dat" "\${DATA_DIR}/peers.dat"
 fi
 
@@ -98,7 +105,7 @@ EOF
 
     cat > "${BUNDLE_DIR}/README.txt" <<EOF
 ${TITLE} - v${VERSION} (${ARCH})
-Built via chainConnect.network (Zero Consensus Changes / Zero Hard Forks)
+Built via chainConnect.network (Zero Consensus Changes / Zero Hard Forks / Zero RPC)
 
 Quick Install on Raspberry Pi OS (64-bit) / Debian / Ubuntu:
   chmod +x install-pi.sh
@@ -111,13 +118,14 @@ Launch Headless Node Daemon:
   ${BIN_D} -daemon
 EOF
 
-    tar -czf "${OUT_DIR}/${PKG_NAME}.tar.gz" -C "${OUT_DIR}" "${PKG_NAME}"
+    tar -czf "${OUT_DIR}/${PKG_NAME}.tar.gz" -C "/tmp" "${PKG_NAME}"
     rm -rf "${BUNDLE_DIR}"
   done
 
   rm -rf "${STAGE_DIR}"
 done
 
+rm -rf "${FAST_CTX}"
 cd "${OUT_DIR}"
 sha256sum *.tar.gz > SHA256SUMS.txt
 echo "[+] All Raspberry Pi (arm64) & Linux (amd64) release archives ready in ${OUT_DIR}:"

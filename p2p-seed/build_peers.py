@@ -16,7 +16,6 @@ Privacy Guarantee:
 import hashlib
 import ipaddress
 import json
-import os
 import socket
 import struct
 from datetime import datetime, timezone
@@ -28,7 +27,6 @@ PEERS_JSON_PATH = SCRIPT_DIR / "peers.json"
 
 ADDRMAN_NEW_BUCKET_COUNT = 256
 ADDRMAN_TRIED_BUCKET_COUNT = 64
-ADDRMAN_SET_BUCKET_SIZE = 32
 NODE_NETWORK = 1
 
 CHAINS = {
@@ -80,16 +78,9 @@ def serialize_caddress(ip_str: str, port: int, timestamp: int, services: int = N
 
 
 def serialize_caddrinfo(ip_str: str, port: int, timestamp: int, services: int = NODE_NETWORK) -> bytes:
-    # Legacy CAddrMan::CAddrInfo serialization (protocol 60013)
     caddr = serialize_caddress(ip_str, port, timestamp, services)
     source = serialize_cservice("127.0.0.1", 0)
-    meta = struct.pack(
-        "<qii?",
-        timestamp,  # nLastSuccess
-        0,          # nAttempts
-        1,          # nRefCount
-        False,      # fInTried (stored in New table for fresh peer selection)
-    )
+    meta = struct.pack("<qii?", timestamp, 0, 1, False)
     return caddr + source + meta
 
 
@@ -101,6 +92,10 @@ def resolve_seed_endpoints(chain_data: Dict, default_port: int) -> List[Tuple[st
     for peer in chain_data.get("public_opt_in_peers", []):
         if isinstance(peer, str):
             candidates.append(peer)
+        elif isinstance(peer, dict) and peer.get("ip"):
+            port = int(peer.get("port", default_port))
+            host = f"[{peer['ip']}]:{port}" if ":" in peer["ip"] else f"{peer['ip']}:{port}"
+            candidates.append(host)
         elif isinstance(peer, dict) and peer.get("address"):
             candidates.append(peer["address"])
 
@@ -124,7 +119,6 @@ def resolve_seed_endpoints(chain_data: Dict, default_port: int) -> List[Tuple[st
                     seen.add(key)
                     endpoints.append(key)
         except socket.gaierror:
-            # Skip unresolved hostnames gracefully in offline environments
             continue
 
     return endpoints
@@ -132,13 +126,11 @@ def resolve_seed_endpoints(chain_data: Dict, default_port: int) -> List[Tuple[st
 
 def build_peers_dat(chain_key: str, cfg: Dict, chain_data: Dict, timestamp: int) -> bytes:
     endpoints = resolve_seed_endpoints(chain_data, cfg["port"])
-
-    # Deterministic 32-byte key per chain so binary diffs only change when peers/timestamps update
     n_key = hashlib.sha256(f"chainConnect.network:{chain_key}:addrman".encode("utf-8")).digest()
 
     buf = bytearray()
     buf += cfg["magic"]
-    buf += struct.pack("<BB", 1, 32)  # nVersion = 1, nKeySize = 32
+    buf += struct.pack("<BB", 1, 32)
     buf += n_key
 
     n_new = len(endpoints)
@@ -146,22 +138,21 @@ def build_peers_dat(chain_key: str, cfg: Dict, chain_data: Dict, timestamp: int)
     n_ubuckets = ADDRMAN_NEW_BUCKET_COUNT ^ (1 << 30)
     buf += struct.pack("<iii", n_new, n_tried, n_ubuckets)
 
-    # Serialize New entries
     for ip_str, port in endpoints:
         buf += serialize_caddrinfo(ip_str, port, timestamp)
 
-    # Serialize New bucket assignments (1 deterministic bucket per entry)
-    for idx, (ip_str, port) in enumerate(endpoints):
-        bucket = int.from_bytes(hashlib.sha256(f"{ip_str}:{port}".encode()).digest()[:2], "little") % ADDRMAN_NEW_BUCKET_COUNT
+    for ip_str, port in endpoints:
+        bucket = (
+            int.from_bytes(hashlib.sha256(f"{ip_str}:{port}".encode()).digest()[:2], "little")
+            % ADDRMAN_NEW_BUCKET_COUNT
+        )
         buf += encode_varint(1)
         buf += struct.pack("<i", bucket)
 
-    # Serialize empty Tried buckets
     for _ in range(ADDRMAN_TRIED_BUCKET_COUNT):
         buf += encode_varint(0)
 
-    checksum = double_sha256(bytes(buf))
-    buf += checksum
+    buf += double_sha256(bytes(buf))
     return bytes(buf)
 
 

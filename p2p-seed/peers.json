@@ -1,8 +1,8 @@
 {
   "service": "chainConnect.network",
-  "version": "1.1.0",
+  "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-14T03:08:49Z",
+  "generated_at_utc": "2026-12-18T15:24:36Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,18 +10,24 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 2,
-      "reachable_count": 0,
-      "consensus_height": 0,
-      "best_height": 0,
-      "height_distribution": {},
+      "probed_count": 14,
+      "reachable_count": 1,
+      "consensus_height": 2429180,
+      "best_height": 2429180,
+      "height_distribution": {
+        "2429180": 1
+      },
       "transport_breakdown": {
         "ipv4_reachable": 0,
-        "ipv6_reachable": 0,
+        "ipv6_reachable": 1,
         "onion_advertised": 0
       },
-      "protocol_versions": {},
-      "client_versions": {},
+      "protocol_versions": {
+        "60013": 1
+      },
+      "client_versions": {
+        "Satoshi:1.1.0": 1
+      },
       "public_opt_in_peers": []
     },
     "BCCX": {
@@ -30,18 +36,24 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 2,
-      "reachable_count": 0,
-      "consensus_height": 0,
-      "best_height": 0,
-      "height_distribution": {},
+      "probed_count": 10,
+      "reachable_count": 2,
+      "consensus_height": 655611,
+      "best_height": 655611,
+      "height_distribution": {
+        "655611": 2
+      },
       "transport_breakdown": {
         "ipv4_reachable": 0,
-        "ipv6_reachable": 0,
+        "ipv6_reachable": 2,
         "onion_advertised": 0
       },
-      "protocol_versions": {},
-      "client_versions": {},
+      "protocol_versions": {
+        "60013": 2
+      },
+      "client_versions": {
+        "Satoshi:1.0.0": 2
+      },
       "public_opt_in_peers": []
     }
   }
