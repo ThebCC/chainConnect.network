@@ -7,7 +7,7 @@
     "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json"
   },
-  "updated_at_utc": "2026-12-17T21:45:13Z",
+  "updated_at_utc": "2026-12-18T03:45:42Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -218,6 +218,23 @@
     },
     {
       "timestamp_utc": "2026-12-17T21:45:13Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        },
+        "BCCX": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-18T03:45:42Z",
       "chains": {
         "BCC": {
           "reachable_count": 0,
