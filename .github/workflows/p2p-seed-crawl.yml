@@ -31,8 +31,8 @@ jobs:
 
       - name: Check external IPv4 reachability for configured seeds
         env:
-          BCC_SEEDS: ${{ secrets.BCC_SEEDS }}
-          BCCX_SEEDS: ${{ secrets.BCCX_SEEDS }}
+          CHAINCONNECT_SEEDS_BCC: ${{ secrets.BCC_SEEDS }}
+          CHAINCONNECT_SEEDS_BCCX: ${{ secrets.BCCX_SEEDS }}
         run: |
           python - <<'PY'
           import os, socket
@@ -67,8 +67,8 @@ jobs:
                       finally:
                           s.close()
 
-          check_targets("BCC", 9239, os.environ.get("BCC_SEEDS", ""))
-          check_targets("BCCX", 33089, os.environ.get("BCCX_SEEDS", ""))
+          check_targets("BCC", 9239, os.environ.get("CHAINCONNECT_SEEDS_BCC", ""))
+          check_targets("BCCX", 33089, os.environ.get("CHAINCONNECT_SEEDS_BCCX", ""))
           PY
 
       - name: Crawl BCC & BCCX and build peers.dat
@@ -84,26 +84,25 @@ jobs:
         id: guard
         run: |
           python - <<'PY'
-          import json, sys
+          import json, os
           from pathlib import Path
 
-          data = json.loads(Path("p2p-seed/peers.json").read_text(encoding="utf-8"))
+          peers_path = Path("p2p-seed/peers.json")
+          if not peers_path.exists():
+              raise FileNotFoundError("Missing p2p-seed/peers.json")
+
+          data = json.loads(peers_path.read_text(encoding="utf-8"))
           chains = data.get("chains", {})
-          bcc_ok = chains.get("BCC", {}).get("reachable_count", 0)
-          bccx_ok = chains.get("BCCX", {}).get("reachable_count", 0)
-          print(f"Reachable counts -> BCC={bcc_ok}, BCCX={bccx_ok}")
-          if bcc_ok == 0 and bccx_ok == 0:
-              print("Skipping commit/push: runner reached 0 peers on both chains.")
-              sys.exit(2)
+          bcc_ok = int(chains.get("BCC", {}).get("reachable_count", 0))
+          bccx_ok = int(chains.get("BCCX", {}).get("reachable_count", 0))
+          skip = (bcc_ok == 0 and bccx_ok == 0)
+          print(f"Reachable counts -> BCC={bcc_ok}, BCCX={bccx_ok} | skip_commit={skip}")
+
+          gh_out = os.environ.get("GITHUB_OUTPUT")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as f:
+                  f.write(f"skip_commit={'true' if skip else 'false'}\n")
           PY
-          rc=$?
-          if [ "$rc" -eq 2 ]; then
-            echo "skip_commit=true" >> "$GITHUB_OUTPUT"
-          elif [ "$rc" -ne 0 ]; then
-            exit "$rc"
-          else
-            echo "skip_commit=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Commit updated seed artifacts if changed
         if: steps.guard.outputs.skip_commit != 'true'
