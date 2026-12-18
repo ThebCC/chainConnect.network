@@ -40,8 +40,8 @@ CHAINS = {
         "port": 9239,
         "magic": bytes.fromhex("325e6f86"),
         "protocol_version": 60013,
-        "dns_seeds": ["chainconnect.network"],
-        "static_seeds": ["chainconnect.network"],
+        "dns_seeds": ["chainconnect.network", "198.211.115.116", "159.65.9.178"],
+        "static_seeds": ["chainconnect.network", "198.211.115.116", "159.65.9.178"],
     },
     "BCCX": {
         "name": "BitconnectX",
@@ -49,8 +49,8 @@ CHAINS = {
         "port": 33089,
         "magic": bytes.fromhex("b8087209"),
         "protocol_version": 60013,
-        "dns_seeds": ["chainconnect.network"],
-        "static_seeds": ["chainconnect.network"],
+        "dns_seeds": ["chainconnect.network", "198.211.115.116", "159.65.9.178"],
+        "static_seeds": ["chainconnect.network" "198.211.115.116", "159.65.9.178"],
     },
 }
 
