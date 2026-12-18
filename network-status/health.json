@@ -7,7 +7,7 @@
     "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json"
   },
-  "updated_at_utc": "2026-12-18T11:55:22Z",
+  "updated_at_utc": "2026-12-18T15:33:14Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -17,7 +17,7 @@
       "status": "UNREACHABLE",
       "badge_label": "0%20Reachable",
       "badge_color": "lightgrey",
-      "probed_count": 7,
+      "probed_count": 6,
       "reachable_count": 0,
       "consensus_height": 0,
       "best_height": 0,
@@ -43,7 +43,7 @@
       "status": "UNREACHABLE",
       "badge_label": "0%20Reachable",
       "badge_color": "lightgrey",
-      "probed_count": 7,
+      "probed_count": 6,
       "reachable_count": 0,
       "consensus_height": 0,
       "best_height": 0,
@@ -252,6 +252,23 @@
     },
     {
       "timestamp_utc": "2026-12-18T11:55:22Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        },
+        "BCCX": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-18T15:33:14Z",
       "chains": {
         "BCC": {
           "reachable_count": 0,
