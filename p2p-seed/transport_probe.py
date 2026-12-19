@@ -41,8 +41,10 @@ def _tcp_probe_one(family: int, ip: str, port: int, timeout: float) -> Tuple[str
         sock.connect(addr)
         return "open", sock
     except TimeoutError:
+        sock.close()
         return "timeout", None
     except OSError as exc:
+        sock.close()
         code = getattr(exc, "winerror", None) or exc.errno
         econnrefused = getattr(errno, "ECONNREFUSED", 111)
         enetunreach = getattr(errno, "ENETUNREACH", 101)
@@ -51,11 +53,6 @@ def _tcp_probe_one(family: int, ip: str, port: int, timeout: float) -> Tuple[str
         if code in (101, 10101, 1231, enetunreach):
             return "unroutable", None
         return "err", None
-    finally:
-        try:
-            sock.close()
-        except OSError:
-            pass
 
 
 def probe_transport_4stage(
