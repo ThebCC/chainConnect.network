@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
 Desktop-first snapshot + STATUS.md updater for chainConnect.network.
-Runs crawler.py and build_peers.py locally, then updates STATUS.md while
-preserving its existing layout and prepending live sweep history.
+Runs crawler.py and build_peers.py locally, writes SHA256SUMS for .dat exports,
+and updates STATUS.md while preserving its layout and prepending sweep history.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,27 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SEED_DIR = REPO_ROOT / "p2p-seed"
 PEERS_JSON = SEED_DIR / "peers.json"
 STATUS_MD = REPO_ROOT / "STATUS.md"
+
+
+def write_dat_checksums(seed_dir: Path) -> Path:
+    targets = ("peers-bcc.dat", "peers-bccx.dat")
+    lines = []
+    for name in targets:
+        path = seed_dir / name
+        if path.exists():
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            lines.append(f"{digest}  {name}")
+    sums_path = seed_dir / "SHA256SUMS"
+    sums_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8", newline="\n")
+    return sums_path
+
+
+def fmt_stage_summary(chain: dict) -> str:
+    summary = chain.get("stage_summary") or {}
+    if not isinstance(summary, dict) or not summary:
+        return "not recorded yet"
+    active = [f"{k}={v}" for k, v in summary.items() if isinstance(v, (int, float)) and v > 0]
+    return ", ".join(active) if active else "all zero"
 
 
 def run_step(args: list[str], extra_env: dict[str, str] | None = None) -> None:
@@ -43,6 +65,9 @@ def main() -> None:
     run_step(["p2p-seed/crawler.py"], {"CHAINCONNECT_DEBUG_PEERS": debug})
     run_step(["p2p-seed/build_peers.py"])
 
+    sums_path = write_dat_checksums(SEED_DIR)
+    print(f"[+] Wrote {sums_path.name} ({sums_path})")
+
     snap = json.loads(PEERS_JSON.read_text(encoding="utf-8"))
     ts = snap.get("generated_at_utc", "")
     chains = snap.get("chains", {})
@@ -53,6 +78,9 @@ def main() -> None:
     bccx_ok = int(bccx.get("reachable_count", 0))
     bcc_tip = int(bcc.get("consensus_height", 0))
     bccx_tip = int(bccx.get("consensus_height", 0))
+
+    bcc_stage = fmt_stage_summary(bcc)
+    bccx_stage = fmt_stage_summary(bccx)
 
     existing = STATUS_MD.read_text(encoding="utf-8") if STATUS_MD.exists() else ""
     prev_bcc_tip = parse_prev_tip(existing, 1)
@@ -86,23 +114,20 @@ def main() -> None:
     if not history_rows:
         history_rows.append(f"| `{ts}` | `{bcc_tip}` | `{bcc_ok}` | `{bccx_tip}` | `{bccx_ok}` |")
 
-    alerts = []
-    alerts.append(
+    alerts = [
         "- **`BCC`:** "
         + (
             f"Desktop sweep verified {bcc_ok}/{bcc.get('probed_count', 0)} reachable peers at tip `{bcc_tip}`."
             if bcc_ok > 0
             else "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
-        )
-    )
-    alerts.append(
+        ),
         "- **`BCCX`:** "
         + (
             f"Desktop sweep verified {bccx_ok}/{bccx.get('probed_count', 0)} reachable peers at tip `{bccx_tip}`."
             if bccx_ok > 0
             else "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
-        )
-    )
+        ),
+    ]
 
     md = f"""# chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor
 
@@ -121,7 +146,7 @@ def main() -> None:
 | **Network Status** | `{bcc_status}` | `{bccx_status}` |
 | **Consensus Chain Tip / Best Tip** | `{bcc_tip}` / `{bcc.get("best_height", 0)}` | `{bccx_tip}` / `{bccx.get("best_height", 0)}` |
 | **Blocks Advanced (vs. Prior Sweep)** | `{bcc_delta}` | `{bccx_delta}` |
-| **Reachable / Probed Nodes** | `{bcc_ok} / {bcc.get("probed_count", 0)}` | `{bccx_ok} / {bccx.get("probed_count", 0)}` |
+| **Reachable / Probed Nodes** | `{bcc_ok} / {bcc.get("probed_count", 0)}` | `{bccx_ok} / {bccx_ok_denom if (bccx_ok_denom := bccx.get("probed_count", 0)) is not None else 0}` |
 | **Transport Breakdown (IPv4 / IPv6 / .onion)** | `{bcc_t.get("ipv4_reachable", 0)}` / `{bcc_t.get("ipv6_reachable", 0)}` / `{bcc_t.get("onion_advertised", 0)}` | `{bccx_t.get("ipv4_reachable", 0)}` / `{bccx_t.get("ipv6_reachable", 0)}` / `{bccx_t.get("onion_advertised", 0)}` |
 | **Protocol Versions** | {fmt_map(bcc.get("protocol_versions", {}))} | {fmt_map(bccx.get("protocol_versions", {}))} |
 | **Observed Client User Agents** | {fmt_map(bcc.get("client_versions", {}))} | {fmt_map(bccx.get("client_versions", {}))} |
@@ -131,6 +156,11 @@ def main() -> None:
 ### Active Consensus & Stall Alerts
 
 {chr(10).join(alerts)}
+
+### Transport Stage Summary (Aggregate, Zero Residential IP Retention)
+
+- **BCC:** `{bcc_stage}`
+- **BCCX:** `{bccx_stage}`
 
 ---
 

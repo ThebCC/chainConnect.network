@@ -24,6 +24,7 @@ import time
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Set, Tuple
+from transport_probe import probe_transport_4stage, summarize_stage_probes
 
 USER_AGENT = b"/chainConnect.network:1.2/"
 OPT_IN_MARKER = "chainconnect-public"
@@ -436,6 +437,23 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Tuple[Dict, Dict[str, 
     visited.clear()
     discovered_onion.clear()
 
+    magic_hex = chain_cfg["magic"].hex()
+    proto_ver = int(chain_cfg["protocol_version"])
+    port = int(chain_cfg["port"])
+    probe_hosts = list(dict.fromkeys(chain_cfg.get("dns_seeds", [])))
+
+    stage_records = [
+        probe_transport_4stage(
+            host=host,
+            port=port,
+            magic_hex=magic_hex,
+            protocol_version=proto_ver,
+            timeout=2.5,
+        )
+        for host in probe_hosts
+    ]
+    stage_summary = summarize_stage_probes(stage_records)
+
     return (
         {
             "name": chain_cfg["name"],
@@ -452,9 +470,11 @@ async def crawl_chain(chain_key: str, chain_cfg: Dict) -> Tuple[Dict, Dict[str, 
             "protocol_versions": protocol_versions,
             "client_versions": client_versions,
             "public_opt_in_peers": public_opt_in_peers,
+            "stage_summary": stage_summary,
         },
         dict(diag),
     )
+
 
 
 async def main() -> None:
@@ -474,6 +494,7 @@ async def main() -> None:
             "BCCX": bccx_res,
         },
     }
+
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
 

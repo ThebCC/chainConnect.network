@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-18T17:04:25Z",
+  "generated_at_utc": "2026-12-19T01:43:46Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,26 +10,39 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 17,
-      "reachable_count": 2,
-      "consensus_height": 2429202,
-      "best_height": 2429202,
+      "probed_count": 14,
+      "reachable_count": 1,
+      "consensus_height": 2429316,
+      "best_height": 2429316,
       "height_distribution": {
-        "2429202": 2
+        "2429316": 1
       },
       "transport_breakdown": {
         "ipv4_reachable": 0,
-        "ipv6_reachable": 2,
+        "ipv6_reachable": 1,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 1
       },
       "client_versions": {
-        "Satoshi:1.1.0": 1,
-        "Satoshi:1.0.0": 1
+        "Satoshi:1.1.0": 1
       },
-      "public_opt_in_peers": []
+      "public_opt_in_peers": [],
+      "stage_summary": {
+        "dns_ok": 5,
+        "dns_failed": 0,
+        "ipv4_open": 0,
+        "ipv4_timeout": 4,
+        "ipv4_refused": 1,
+        "ipv6_open": 1,
+        "ipv6_runner_no_ipv6": 0,
+        "ipv6_timeout": 0,
+        "handshake_ok": 0,
+        "handshake_eof": 0,
+        "handshake_magic_mismatch": 0,
+        "handshake_protocol_timeout": 0
+      }
     },
     "BCCX": {
       "name": "BitconnectX",
@@ -37,12 +50,12 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 11,
+      "probed_count": 10,
       "reachable_count": 3,
-      "consensus_height": 655613,
-      "best_height": 655613,
+      "consensus_height": 655619,
+      "best_height": 655619,
       "height_distribution": {
-        "655613": 3
+        "655619": 3
       },
       "transport_breakdown": {
         "ipv4_reachable": 0,
@@ -55,7 +68,21 @@
       "client_versions": {
         "Satoshi:1.0.0": 3
       },
-      "public_opt_in_peers": []
+      "public_opt_in_peers": [],
+      "stage_summary": {
+        "dns_ok": 5,
+        "dns_failed": 0,
+        "ipv4_open": 0,
+        "ipv4_timeout": 4,
+        "ipv4_refused": 1,
+        "ipv6_open": 1,
+        "ipv6_runner_no_ipv6": 0,
+        "ipv6_timeout": 0,
+        "handshake_ok": 0,
+        "handshake_eof": 0,
+        "handshake_magic_mismatch": 0,
+        "handshake_protocol_timeout": 0
+      }
     }
   }
 }
