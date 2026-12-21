@@ -8,7 +8,15 @@
 
 </div>
 
-Standalone `tkinter` desktop verifier (`mesh_verify.py`) that scans the public internet purely for peers speaking the **BitConnect BCC** and **BitConnectX BCCX** protocols. When you click **Find Peers**, it runs explicit, user-triggered outbound P2P handshakes (`version` / `verack` / `getaddr`) to check live peers, advertised heights, latency/jitter, and clock skew. It opens zero listening ports, makes zero RPC calls, never reads or writes `wallet.dat` or `.conf` files, and keeps all session state in volatile RAM.
+Standalone `tkinter` desktop verifier (`mesh_verify.py`) that scans the public internet purely for peers speaking the **BitConnect BCC** and **BitConnectX BCCX** protocols. When you click **Find Peers**, it runs explicit, user-triggered outbound P2P handshakes (`version` / `verack` / `getaddr`) to check live peers, advertised heights, latency/jitter, and clock skew.
+
+It opens zero listening ports, makes zero RPC calls, never reads or writes `wallet.dat` or `.conf` files, and keeps all session state in volatile RAM.
+
+## Screenshots
+
+| Full Window View | Live Quorum & Peer Dossier |
+| :---: | :---: |
+| ![Dashboard Full Screen](screenshots/dashboard-fullscreen.PNG) | ![Dashboard Live](screenshots/dashboard-live.PNG) |
 
 ## Config File Mapping
 
@@ -25,11 +33,9 @@ Example lines (IPv6 entries are bracketed to match `format_addnode()`):
 ```ini
 # bitconnect.conf (BitConnect BCC)
 addnode=chainconnect.network
-addnode=[2a00:23c8:4736:b801::f0b]
 
 # bitconnectx.conf (BitConnectX BCCX)
 addnode=chainconnect.network
-addnode=86.152.244.209
 ```
 
 ## Why Multi-Port & Dynamic IP Probing Matters
@@ -41,7 +47,7 @@ addnode=86.152.244.209
 
 ## Behavior & Guardrails
 
-* **Search & fallback:** Defaults **Seed Address** to `chainconnect.network, 198.211.115.116, 159.65.9.178` (comma- or newline-separated, without fixed ports so both default ports can be probed). Clearing the box falls back to `_parse_seeds(DEFAULT_SEEDS)`. If the initial queue is empty or quorum is incomplete, unconfirmed `(ip, port)` entries in `EMERGENCY_FALLBACK_SEEDS` are retried automatically.
+* **Search & fallback:** Defaults **Seed Address** without fixed ports so both default ports can be probed. Clearing the box falls back to `_parse_seeds(DEFAULT_SEEDS)`. If the initial queue is empty, or quorum is incomplete, unconfirmed `(ip, port)` entries in `EMERGENCY_FALLBACK_SEEDS` are retried automatically.
 * **Dual-keyed endpoint tracking:** Stores probe results and heights by `(ip, port)` so dual-homed hosts never overwrite per-port metadata, while normalizing non-target gossip ports to the probed chain's default port.
 * **Quorum gates & diagnostics:** Requires at least 2 confirmed endpoints across 2 distinct confirmed prefixes (`/24` IPv4, `/48` IPv6) with height spread `<= 500` and clock skew `<= 7200s` for **Healthy Quorum**. When degraded, the inspector prints the exact gate(s) missed, DNS-vs-fallback status, and marks confirmed endpoints inline (`# BCC (confirmed)` / `# BCCX (confirmed)`).
 * **Confirmation scaling:** Scales the multi-sample (`JITTER_SAMPLES = 3`) confirmation pool with `maximum_peers` (`min(32, max(12, maximum_peers // 4))`) and prioritizes distinct prefixes first so deeper runs do not starve secondary network groups.
@@ -55,6 +61,7 @@ Keep `mesh_verify.py`, `chainconnect.png`, and `chainconnect.ico` together (Pyth
 
 ```powershell
 python -m py_compile .\mesh_verify.py
+python -m unittest discover -s tests -v
 python .\mesh_verify.py
 ```
 
