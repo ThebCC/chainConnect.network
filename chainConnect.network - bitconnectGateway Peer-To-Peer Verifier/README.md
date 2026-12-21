@@ -2,15 +2,36 @@
 
 <img src="chainconnect.png" alt="chainConnect.network Emblem" width="84" />
 
-# chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
+# chainConnect.network — bitconnectGateway Peer-To-Peer Verifier
 
-**Watch-Only • Zero RPC • Volatile RAM • Dual-Chain Peer Checker for BitConnect BCC & BitConnectX BCCX**
+**Watch-Only • Zero RPC • Volatile RAM • Dual-Chain P2P Verifier for BitConnect BCC & BitConnectX BCCX**
 
 </div>
 
-Standalone `tkinter` desktop verifier (`mesh_verify.py`) that scans the public internet purely for peers speaking the **BitConnect BCC** and **BitConnectX BCCX** protocols. When you click **Find Peers**, it runs explicit, user-triggered outbound P2P handshakes (`version` / `verack` / `getaddr`) to check live peers, advertised heights, latency/jitter, and clock skew.
+`mesh_verify.py` is a standalone Python `tkinter` desktop verifier for **BitConnect (`BCC`)** and **BitConnectX (`BCCX`)** peer-to-peer networks. When you click **Find Peers**, it performs explicit, user-triggered outbound TCP handshakes (`version` / `verack` / `getaddr`) to evaluate peer reachability, advertised block heights, connection/handshake latency, jitter, clock skew, and quorum health before outputting copyable `addnode=` lines.
 
-It opens zero listening ports, makes zero RPC calls, never reads or writes `wallet.dat` or `.conf` files, and keeps all session state in volatile RAM.
+It opens **zero listening ports**, makes **zero RPC calls**, never reads or writes `wallet.dat`, `peers.dat`, or `.conf` files, and keeps session memory strictly in volatile RAM.
+
+## Table of Contents
+
+- [Why This Tool Exists](#why-this-tool-exists)
+- [Screenshots](#screenshots)
+- [Technical Specifications](#technical-specifications)
+- [How to Use It](#how-to-use-it)
+- [Config File Mapping](#config-file-mapping)
+- [Discovery Engine & Quorum Gates](#discovery-engine--quorum-gates)
+- [Security, Privacy & Scope Boundaries](#security-privacy--scope-boundaries)
+- [Building & Packaging](#building--packaging)
+- [Troubleshooting](#troubleshooting)
+
+## Why This Tool Exists
+
+Legacy P2P networks often suffer from stale DNS seeds, asymmetric routing, and IP churn:
+
+* **Protocol-scoped verification:** Performs targeted `version` / `verack` / `getaddr` checks against `BCC` and `BCCX` wire magic and checksums rather than blind port sweeps.
+* **IPv4 / IPv6 asymmetry:** Dual-stack resolution (`AF_INET` and `AF_INET6`) catches peers reachable on one address family when the other is firewalled, NAT-blocked, or timing out.
+* **Dynamic IP rotation:** Residential ISPs, VPS instances, and relays rotate addresses over time; live gossip traversal surfaces active endpoints instead of relying solely on static lists.
+* **Multi-node & dual-chain disambiguation:** Endpoints are keyed by `(ip, port)` so co-hosted `BCC` and `BCCX` instances—or multiple nodes sharing one NAT/VPS IP—do not overwrite each other's metadata.
 
 ## Screenshots
 
@@ -18,17 +39,51 @@ It opens zero listening ports, makes zero RPC calls, never reads or writes `wall
 | :---: | :---: |
 | ![Dashboard Full Screen](screenshots/dashboard-fullscreen.PNG) | ![Dashboard Live](screenshots/dashboard-live.PNG) |
 
+## Technical Specifications
+
+| Parameter / Component | Specification |
+| :--- | :--- |
+| **Target Chains** | BitConnect `BCC` (port `9239`, magic `325e6f86`, proto `60013`) and BitConnectX `BCCX` (port `33089`, magic `b8087209`, proto `60013`) |
+| **Wire Messages** | `version` (advertised as `/chainConnect/`), `verack`, `getaddr`, and validated `addr` entries |
+| **Default Seeds** | `chainconnect.network, 198.211.115.116, 159.65.9.178` |
+| **Controls & Bounds** | `Hops`: `0–6` (default `2`) • `Peers`: `1–256` (default `32`) • `Workers`: `1–16` (default `6`) |
+| **Quorum Thresholds** | `>= 2` confirmed endpoints, `>= 2` unique confirmed prefixes (`/24` IPv4, `/48` IPv6), height spread `<= 500`, clock skew `<= 7200s` |
+| **Sampling & Timing** | Default timeout `3.2s` (adaptive `1.8s` on repeated prefix resets), `JITTER_SAMPLES = 3`, `addr` cap `64` per peer |
+| **Session Memory** | `SessionMeshMemory` (thread-locked RAM): `ANCHOR_EXPIRY_RUNS = 5`, `MAX_HISTORY_RUNS = 5`, bounded IP/prefix caches |
+| **UI & Theme** | `800×640` minimum resizable `tkinter`/`ttk` dark UI; `Segoe UI`/`Consolas` on Windows, `Ubuntu`/`IBM Plex Mono` on Linux/macOS |
+| **Runtime Dependencies** | Python 3.10+ standard library (`tkinter`, `socket`, `threading`, `concurrent.futures`, `hashlib`, `ipaddress`, `struct`) |
+
+## How to Use It
+
+### Run from Source
+
+Keep `mesh_verify.py`, `chainconnect.png`, and `chainconnect.ico` together in the project folder:
+
+```powershell
+python -W error -m py_compile .\mesh_verify.py
+python -m unittest discover -s tests -v
+python .\mesh_verify.py
+```
+
+### Interactive Workflow
+
+1. **Enter seeds:** Leave the default seeds or supply comma/newline-separated hosts or IPs (without fixed ports to probe both chains).
+2. **Tune bounds:** Set **Hops**, **Peers**, and **Workers**, then click **Find Peers** or press `Enter` (press `Esc` or click **Stop Search** to cancel).
+3. **Inspect & copy:**
+   * Click any `addnode=` line in the **Unified Peer List** to view its per-port dossier (status, chain affinity, `.conf` target, height, hop, connect/handshake/jitter timings, and session success rate).
+   * Double-click a row to copy the raw `addnode=` line, or right-click to choose **raw** vs. **tagged** copy.
+   * Use **Copy Best Peers** for verified/quorum lines (or live fallback responders when degraded) and **Copy All Peers** for all discovered raw `addnode=` entries.
+4. **Track stability:** Review the 5-run health strip (green = Healthy Quorum, orange = Degraded Quorum, red = Isolated) and run history deltas (`New`, `Drop`, `dH`).
+
 ## Config File Mapping
 
-`mesh_verify.py` copies `addnode=` lines to your clipboard so you can paste them into the matching client configuration file yourself:
+Paste copied `addnode=` lines into the matching client configuration file (IPv6 addresses are bracketed by `format_addnode()`):
 
-| OS | BitConnect BCC (Port `9239`, Magic `325e6f86`) | BitConnectX BCCX (Port `33089`, Magic `b8087209`) |
+| OS | BitConnect BCC (`9239` / `325e6f86`) | BitConnectX BCCX (`33089` / `b8087209`) |
 | :--- | :--- | :--- |
 | **Windows** | `%APPDATA%\BitConnect\bitconnect.conf` | `%APPDATA%\BitConnectX\bitconnectx.conf` |
 | **macOS** | `~/Library/Application Support/BitConnect/bitconnect.conf` | `~/Library/Application Support/BitConnectX/bitconnectx.conf` |
 | **Linux** | `~/.bitconnect/bitconnect.conf` | `~/.bitconnectx/bitconnectx.conf` |
-
-Example lines (IPv6 entries are bracketed to match `format_addnode()`):
 
 ```ini
 # bitconnect.conf (BitConnect BCC)
@@ -38,33 +93,32 @@ addnode=chainconnect.network
 addnode=chainconnect.network
 ```
 
-## Why Multi-Port & Dynamic IP Probing Matters
+## Discovery Engine & Quorum Gates
 
-* **Protocol-only scanning:** This tool does not perform general port scanning—it checks purely for nodes that respond with the **BitConnect BCC** (`325e6f86`, port `9239`) or **BitConnectX BCCX** (`b8087209`, port `33089`) wire protocol and checksums. Everything else is ignored.
-* **IPv4 vs. IPv6 asymmetry:** Seed hosts and relays do not always have matching reachability on both address families. An IPv4 route can time out or sit behind NAT while IPv6 answers (or vice versa), so probing both `9239` and `33089` across resolved addresses avoids missing live nodes.
-* **Dynamic IP rotation:** Residential ISPs, cloud instances, and ephemeral relays frequently rotate external IP addresses, and `addr` gossip can lag behind churn. Re-running discovery catches fresh peers instead of relying on stale `addnode=` entries.
-* **Multiple nodes behind one IP:** Shared VPS hosts, CGNAT gateways, and home networks often run more than one node—or both a `BCC` and `BCCX` instance—on the same external IP. Tracking endpoints by `(ip, port)` and validating magic bytes separately distinguishes which chain each endpoint actually speaks.
+* **BFS hop buckets & diversity caps:** Queues endpoints by hop level with per-prefix (`MAXIMUM_PER_PREFIX_QUEUE = 3`) and per-cluster (`MAXIMUM_PER_CLUSTER_QUEUE = 6`, `/16` IPv4 or `/32` IPv6) limits, prioritizing unseen prefixes at hop `>= 2`.
+* **Triage, confirmation & cross-chain checks:** Runs an initial handshake pass, re-samples up to `min(32, max(12, maximum_peers // 4))` peers across distinct prefixes for jitter/confirmation, and probes the opposite chain port on live hosts where missing.
+* **Gossip hygiene:** Validates `addr` entry timestamps (`1420070400` to `min(4922848000, now + 86400)`), filters non-routable/private/loopback/reserved IPs, and normalizes non-target ports to the probed chain default.
+* **Fallback retry:** If DNS resolution yields no initial candidates—or if **Healthy Quorum** is not met—unconfirmed `(ip, port)` entries from `EMERGENCY_FALLBACK_SEEDS` are retried automatically and surfaced with diagnostics in the inspector.
 
-## Behavior & Guardrails
+## Security, Privacy & Scope Boundaries
 
-* **Search & fallback:** Defaults **Seed Address** without fixed ports so both default ports can be probed. Clearing the box falls back to `_parse_seeds(DEFAULT_SEEDS)`. If the initial queue is empty, or quorum is incomplete, unconfirmed `(ip, port)` entries in `EMERGENCY_FALLBACK_SEEDS` are retried automatically.
-* **Dual-keyed endpoint tracking:** Stores probe results and heights by `(ip, port)` so dual-homed hosts never overwrite per-port metadata, while normalizing non-target gossip ports to the probed chain's default port.
-* **Quorum gates & diagnostics:** Requires at least 2 confirmed endpoints across 2 distinct confirmed prefixes (`/24` IPv4, `/48` IPv6) with height spread `<= 500` and clock skew `<= 7200s` for **Healthy Quorum**. When degraded, the inspector prints the exact gate(s) missed, DNS-vs-fallback status, and marks confirmed endpoints inline (`# BCC (confirmed)` / `# BCCX (confirmed)`).
-* **Confirmation scaling:** Scales the multi-sample (`JITTER_SAMPLES = 3`) confirmation pool with `maximum_peers` (`min(32, max(12, maximum_peers // 4))`) and prioritizes distinct prefixes first so deeper runs do not starve secondary network groups.
-* **Longevity guards:** Caps `addr` future timestamps at `4922848000` and bounds `SessionMeshMemory` maps in RAM behind a thread lock.
-* **Controls:** `800×640` default and minimum window, clickable emblem + title linking to `https://github.com/ThebCC/chainConnect.network`, 5-run health strip, click-for-details per-port dossier, double-click single-line copy, and chain-tagged `# BCC` / `# BCCX` clipboard output on **Copy Best Peers**.
-* **Assurance limit:** A `version` handshake only confirms advertised reachability and metadata; back up `wallet.dat` and your `.conf` files before restarting a node.
+* **What it guarantees:** Watch-only outbound TCP probing on user request, zero RPC, zero wallet/config reads or writes, zero log/database/registry persistence by the app itself, and external GitHub links only on click.
+* **Honest scope limits:**
+  * **Outbound sockets are used:** Live P2P verification requires outbound TCP sockets; there are no listening ports or telemetry beacons.
+  * **Not a `blk*.dat` forensic reader:** Flat-file block streaming, coinstake splits, Gini/UTXO analytics, and replay belong to separate offline tools.
+  * **Handshake != consensus proof:** A `version`/`verack` response confirms advertised reachability and metadata, not full block validation. Back up `wallet.dat` and `.conf` files before restarting nodes.
 
-## Run from Source
+## Building & Packaging
 
-Keep `mesh_verify.py`, `chainconnect.png`, and `chainconnect.ico` together (Python 3.10+ stdlib `tkinter`):
+Automated cross-platform builds live in `.github/workflows/bitconnectGateway-Peer-To-Peer-Verifier.yml` (triggered on `v*` tags or `workflow_dispatch`):
 
-```powershell
-python -m py_compile .\mesh_verify.py
-python -m unittest discover -s tests -v
-python .\mesh_verify.py
-```
+* **Windows (`windows-latest`):** Generates `chainconnect.ico` via Pillow when possible, builds a `--onefile --windowed` `.exe`, and packages `bitconnectGateway-Peer-To-Peer-Verifier-Windows.zip`.
+* **macOS (`macos-latest`):** Attempts `chainconnect.icns` generation, builds with PyInstaller, and archives `.app` or binary as `bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip`.
+* **Ubuntu/Linux (`ubuntu-latest`):** Installs `python3-tk`, builds the executable, and packages `bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz`.
+* **Release publishing:** On `refs/tags/v*`, `publish-release` downloads all artifacts, generates `SHA256SUMS.txt`, and attaches archives + checksums to the GitHub Release.
 
-## Packaging
+## Troubleshooting
 
-Builds are configured in `.github/workflows/bitconnectGateway-Peer-To-Peer-Verifier.yml` for Windows, macOS, and Ubuntu/Linux with `SHA256SUMS.txt` on `v*` tags or `workflow_dispatch`.
+* **Degraded / Isolated quorum:** Increase **Peers** or **Hops**, verify outbound access to `9239` and `33089`, and inspect DNS-vs-fallback notes in the status/inspector bars.
+* **Missing icon warning:** If `chainconnect.png` is absent beside the script or bundle, the UI still launches with a fallback emblem.
+* **Line endings in Git:** Keep a repository-root `.gitattributes` enforcing `eol=lf` for text/scripts/YAML and `binary` for images and archives so Windows checkouts do not trigger CRLF warnings on Unix runners.
