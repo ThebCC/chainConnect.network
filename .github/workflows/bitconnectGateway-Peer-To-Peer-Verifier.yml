@@ -23,13 +23,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies and compile custom PyInstaller bootloader
+      - name: Install Python dependencies
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          pip install pillow wheel setuptools
-          $env:PYINSTALLER_COMPILE_BOOTLOADER = "1"
-          pip install --no-binary=pyinstaller pyinstaller
+          pip install pillow pyinstaller
 
       - name: Build single-file Windows executable and icon
         working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
@@ -37,14 +35,27 @@ jobs:
         run: |
           python -m py_compile mesh_verify.py
           if (Test-Path "tests") { python -m unittest discover -s tests -v }
-          python -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+          $iconArgs = @()
+          if (Test-Path "chainconnect.png") {
+            try {
+              python -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+            } catch {
+              Write-Host "ICO generation skipped: $_"
+            }
+          }
+          if (Test-Path "chainconnect.ico") {
+            $iconArgs += @("--icon", "chainconnect.ico", "--add-data", "chainconnect.ico;.")
+          }
+          if (Test-Path "chainconnect.png") {
+            $iconArgs += @("--add-data", "chainconnect.png;.")
+          }
           pyinstaller --noconfirm --clean --onefile --windowed `
             --name "bitconnectGateway-Peer-To-Peer-Verifier" `
-            --icon "chainconnect.ico" `
-            --add-data "chainconnect.ico;." `
-            --add-data "chainconnect.png;." `
+            @iconArgs `
             mesh_verify.py
-          Compress-Archive -Path "dist\bitconnectGateway-Peer-To-Peer-Verifier.exe" -DestinationPath "dist\bitconnectGateway-Peer-To-Peer-Verifier-Windows.zip" -Force
+          $exePath = "dist\bitconnectGateway-Peer-To-Peer-Verifier.exe"
+          if (-not (Test-Path $exePath)) { throw "Missing $exePath" }
+          Compress-Archive -Path $exePath -DestinationPath "dist\bitconnectGateway-Peer-To-Peer-Verifier-Windows.zip" -Force
 
       - uses: actions/upload-artifact@v4
         with:
@@ -69,26 +80,34 @@ jobs:
       - name: Build macOS application bundle and zip archive
         working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
         run: |
+          set -euo pipefail
           python3 -m py_compile mesh_verify.py
           if [ -d "tests" ]; then python3 -m unittest discover -s tests -v; fi
-          python3 -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.icns', format='ICNS')"
-          pyinstaller --noconfirm --clean --onefile --windowed \
-            --name "bitconnectGateway-Peer-To-Peer-Verifier" \
-            --icon "chainconnect.icns" \
-            --add-data "chainconnect.icns:." \
-            --add-data "chainconnect.png:." \
-            mesh_verify.py
+          PYI_ARGS=(--noconfirm --clean --onefile --windowed --name "bitconnectGateway-Peer-To-Peer-Verifier")
+          if [ -f "chainconnect.png" ]; then
+            if python3 -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.icns', format='ICNS')" 2>/dev/null && [ -f "chainconnect.icns" ]; then
+              PYI_ARGS+=(--icon "chainconnect.icns" --add-data "chainconnect.icns:.")
+            else
+              echo "ICNS generation skipped; continuing without macOS icon"
+            fi
+            PYI_ARGS+=(--add-data "chainconnect.png:.")
+          fi
+          pyinstaller "${PYI_ARGS[@]}" mesh_verify.py
           cd dist
           if [ -d "bitconnectGateway-Peer-To-Peer-Verifier.app" ]; then
             ditto -c -k --sequesterRsrc --keepParent "bitconnectGateway-Peer-To-Peer-Verifier.app" "bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip"
-          else
+          elif [ -f "bitconnectGateway-Peer-To-Peer-Verifier" ]; then
             zip -r "bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip" "bitconnectGateway-Peer-To-Peer-Verifier"
+          else
+            echo "No macOS build output found in dist"
+            ls -la
+            exit 1
           fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: macos-binaries
-          path: chainConnect.network - bitconnectGateway Peer-To-Peer-Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip
+          path: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip
           if-no-files-found: error
 
   build-ubuntu:
@@ -110,18 +129,25 @@ jobs:
       - name: Build Linux/Ubuntu executable
         working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
         run: |
+          set -euo pipefail
           python -m py_compile mesh_verify.py
           if [ -d "tests" ]; then python -m unittest discover -s tests -v; fi
-          pyinstaller --noconfirm --clean --onefile --windowed \
-            --name "bitconnectGateway-Peer-To-Peer-Verifier" \
-            --add-data "chainconnect.png:." \
-            mesh_verify.py
+          PYI_ARGS=(--noconfirm --clean --onefile --windowed --name "bitconnectGateway-Peer-To-Peer-Verifier")
+          if [ -f "chainconnect.png" ]; then
+            PYI_ARGS+=(--add-data "chainconnect.png:.")
+          fi
+          pyinstaller "${PYI_ARGS[@]}" mesh_verify.py
+          if [ ! -f "dist/bitconnectGateway-Peer-To-Peer-Verifier" ]; then
+            echo "Missing Linux binary in dist"
+            ls -la dist
+            exit 1
+          fi
           tar -czvf "dist/bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz" -C dist "bitconnectGateway-Peer-To-Peer-Verifier"
 
       - uses: actions/upload-artifact@v4
         with:
           name: ubuntu-binaries
-          path: chainConnect.network - bitconnectGateway Peer-To-Peer-Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz
+          path: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz
           if-no-files-found: error
 
   publish-release:
