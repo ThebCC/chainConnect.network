@@ -22,7 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install dependencies and compile custom PyInstaller bootloader
         shell: pwsh
@@ -61,7 +60,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install Python dependencies
         run: |
@@ -101,7 +99,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: "pip"
 
       - name: Install system Tk and Python dependencies
         run: |
@@ -159,5 +156,3 @@ jobs:
             release-artifacts/*.zip
             release-artifacts/*.tar.gz
             release-artifacts/SHA256SUMS.txt
-
-
