@@ -159,6 +159,5 @@ jobs:
             release-artifacts/*.zip
             release-artifacts/*.tar.gz
             release-artifacts/SHA256SUMS.txt
-```[cite: 14]
 
-One small detail to double-check on macOS: if PyInstaller's `--onefile --windowed` ever emits a standalone binary instead of a `.app` bundle on a given runner image, the `if [ -d ... ]` fallback keeps the zip step from failing[cite: 14].
+
