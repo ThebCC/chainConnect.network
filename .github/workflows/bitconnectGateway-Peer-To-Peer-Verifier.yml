@@ -1,0 +1,164 @@
+name: Build & Release chainConnect.network bitconnectGateway Peer-To-Peer Verifier
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: peer-verifier-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies and compile custom PyInstaller bootloader
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow wheel setuptools
+          $env:PYINSTALLER_COMPILE_BOOTLOADER = "1"
+          pip install --no-binary=pyinstaller pyinstaller
+
+      - name: Build single-file Windows executable and icon
+        working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
+        shell: pwsh
+        run: |
+          python -m py_compile mesh_verify.py
+          if (Test-Path "tests") { python -m unittest discover -s tests -v }
+          python -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.ico', format='ICO', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+          pyinstaller --noconfirm --clean --onefile --windowed `
+            --name "bitconnectGateway-Peer-To-Peer-Verifier" `
+            --icon "chainconnect.ico" `
+            --add-data "chainconnect.ico;." `
+            --add-data "chainconnect.png;." `
+            mesh_verify.py
+          Compress-Archive -Path "dist\bitconnectGateway-Peer-To-Peer-Verifier.exe" -DestinationPath "dist\bitconnectGateway-Peer-To-Peer-Verifier-Windows.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-binaries
+          path: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-Windows.zip
+          if-no-files-found: error
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install pillow pyinstaller
+
+      - name: Build macOS application bundle and zip archive
+        working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
+        run: |
+          python3 -m py_compile mesh_verify.py
+          if [ -d "tests" ]; then python3 -m unittest discover -s tests -v; fi
+          python3 -c "from PIL import Image; im = Image.open('chainconnect.png').convert('RGBA'); im.save('chainconnect.icns', format='ICNS')"
+          pyinstaller --noconfirm --clean --onefile --windowed \
+            --name "bitconnectGateway-Peer-To-Peer-Verifier" \
+            --icon "chainconnect.icns" \
+            --add-data "chainconnect.icns:." \
+            --add-data "chainconnect.png:." \
+            mesh_verify.py
+          cd dist
+          if [ -d "bitconnectGateway-Peer-To-Peer-Verifier.app" ]; then
+            ditto -c -k --sequesterRsrc --keepParent "bitconnectGateway-Peer-To-Peer-Verifier.app" "bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip"
+          else
+            zip -r "bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip" "bitconnectGateway-Peer-To-Peer-Verifier"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-binaries
+          path: chainConnect.network - bitconnectGateway Peer-To-Peer-Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-macOS.zip
+          if-no-files-found: error
+
+  build-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install system Tk and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-tk
+          python -m pip install --upgrade pip
+          pip install pillow pyinstaller
+
+      - name: Build Linux/Ubuntu executable
+        working-directory: chainConnect.network - bitconnectGateway Peer-To-Peer Verifier
+        run: |
+          python -m py_compile mesh_verify.py
+          if [ -d "tests" ]; then python -m unittest discover -s tests -v; fi
+          pyinstaller --noconfirm --clean --onefile --windowed \
+            --name "bitconnectGateway-Peer-To-Peer-Verifier" \
+            --add-data "chainconnect.png:." \
+            mesh_verify.py
+          tar -czvf "dist/bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz" -C dist "bitconnectGateway-Peer-To-Peer-Verifier"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-binaries
+          path: chainConnect.network - bitconnectGateway Peer-To-Peer-Verifier/dist/bitconnectGateway-Peer-To-Peer-Verifier-Linux-Ubuntu.tar.gz
+          if-no-files-found: error
+
+  publish-release:
+    needs: [build-windows, build-macos, build-ubuntu]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release-artifacts
+          shopt -s nullglob
+          files=(*.zip *.tar.gz)
+          if [ ${#files[@]} -gt 0 ]; then
+            sha256sum "${files[@]}" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          else
+            echo "No release archives found; skipping SHA256SUMS.txt"
+          fi
+
+      - name: Attach release archives and checksums to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: false
+          overwrite_files: true
+          files: |
+            release-artifacts/*.zip
+            release-artifacts/*.tar.gz
+            release-artifacts/SHA256SUMS.txt
+```[cite: 14]
+
+One small detail to double-check on macOS: if PyInstaller's `--onefile --windowed` ever emits a standalone binary instead of a `.app` bundle on a given runner image, the `if [ -d ... ]` fallback keeps the zip step from failing[cite: 14].
