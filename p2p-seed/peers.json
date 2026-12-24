@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-20T23:48:12Z",
+  "generated_at_utc": "2026-12-24T22:27:23Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,16 +10,16 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 9,
+      "probed_count": 7,
       "reachable_count": 1,
-      "consensus_height": 2429836,
-      "best_height": 2429836,
+      "consensus_height": 2430014,
+      "best_height": 2430014,
       "height_distribution": {
-        "2429836": 1
+        "2430014": 1
       },
       "transport_breakdown": {
-        "ipv4_reachable": 0,
-        "ipv6_reachable": 1,
+        "ipv4_reachable": 1,
+        "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
@@ -32,10 +32,10 @@
       "stage_summary": {
         "dns_ok": 2,
         "dns_failed": 0,
-        "ipv4_open": 0,
-        "ipv4_timeout": 1,
+        "ipv4_open": 1,
+        "ipv4_timeout": 0,
         "ipv4_refused": 1,
-        "ipv6_open": 1,
+        "ipv6_open": 0,
         "ipv6_runner_no_ipv6": 0,
         "ipv6_timeout": 0,
         "handshake_ok": 1,
@@ -50,35 +50,29 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 8,
-      "reachable_count": 4,
-      "consensus_height": 655636,
-      "best_height": 655636,
-      "height_distribution": {
-        "655636": 4
-      },
+      "probed_count": 3,
+      "reachable_count": 0,
+      "consensus_height": 0,
+      "best_height": 0,
+      "height_distribution": {},
       "transport_breakdown": {
         "ipv4_reachable": 0,
-        "ipv6_reachable": 4,
+        "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {
-        "60013": 4
-      },
-      "client_versions": {
-        "Satoshi:1.0.0": 4
-      },
+      "protocol_versions": {},
+      "client_versions": {},
       "public_opt_in_peers": [],
       "stage_summary": {
         "dns_ok": 2,
         "dns_failed": 0,
         "ipv4_open": 0,
-        "ipv4_timeout": 2,
-        "ipv4_refused": 0,
-        "ipv6_open": 1,
-        "ipv6_runner_no_ipv6": 0,
+        "ipv4_timeout": 1,
+        "ipv4_refused": 1,
+        "ipv6_open": 0,
+        "ipv6_runner_no_ipv6": 1,
         "ipv6_timeout": 0,
-        "handshake_ok": 1,
+        "handshake_ok": 0,
         "handshake_eof": 0,
         "handshake_magic_mismatch": 0,
         "handshake_protocol_timeout": 0
