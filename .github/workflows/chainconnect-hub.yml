@@ -1,0 +1,288 @@
+name: chainConnect Hub Pipeline
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  push:
+    branches: [master]
+    paths:
+      - "blockpress/dist/**"
+  workflow_dispatch:
+    inputs:
+      debug_peers:
+        description: "Enable verbose per-peer debug logs (0 or 1)"
+        required: false
+        default: "0"
+
+concurrency:
+  group: chainconnect-hub-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  run-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ── 1. P2P Seed Crawler ───────────────────────────────────────────────
+      - name: Check external IPv4 reachability for configured seeds
+        env:
+          CHAINCONNECT_SEEDS_BCC: ${{ secrets.BCC_SEEDS }}
+          CHAINCONNECT_SEEDS_BCCX: ${{ secrets.BCCX_SEEDS }}
+        run: |
+          python - <<'PY'
+          import os, socket
+
+          def check_targets(label, default_port, env_val):
+              targets = [("chainconnect.network", default_port)]
+              if env_val:
+                  for item in env_val.split(","):
+                      item = item.strip()
+                      if not item:
+                          continue
+                      if ":" in item and item.rsplit(":", 1)[1].isdigit():
+                          h, p = item.rsplit(":", 1)
+                          targets.append((h, int(p)))
+                      else:
+                          targets.append((item, default_port))
+              for host, port in targets:
+                  try:
+                      infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+                      ips = sorted({i[4][0] for i in infos})
+                  except socket.gaierror as e:
+                      print(f"[{label}] DNS IPv4 fail {host}:{port} -> {e}")
+                      continue
+                  for ip in ips:
+                      s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                      s.settimeout(4.0)
+                      try:
+                          s.connect((ip, port))
+                          print(f"[{label}] TCP IPv4 OPEN  {ip}:{port}")
+                      except OSError as e:
+                          print(f"[{label}] TCP IPv4 FAIL  {ip}:{port} -> errno={e.errno} {e}")
+                      finally:
+                          s.close()
+
+          check_targets("BCC", 9239, os.environ.get("CHAINCONNECT_SEEDS_BCC", ""))
+          check_targets("BCCX", 33089, os.environ.get("CHAINCONNECT_SEEDS_BCCX", ""))
+          PY
+
+      - name: Crawl BCC & BCCX and build peers.dat
+        env:
+          CHAINCONNECT_DEBUG_PEERS: ${{ inputs.debug_peers || '0' }}
+          CHAINCONNECT_SEEDS_BCC: ${{ secrets.BCC_SEEDS }}
+          CHAINCONNECT_SEEDS_BCCX: ${{ secrets.BCCX_SEEDS }}
+        run: |
+          python p2p-seed/crawler.py
+          python p2p-seed/build_peers.py
+
+      - name: Guard against overwriting good peer snapshots with 0/0 reachability
+        id: seed_guard
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          peers_path = Path("p2p-seed/peers.json")
+          if not peers_path.exists():
+              raise FileNotFoundError("Missing p2p-seed/peers.json")
+
+          data = json.loads(peers_path.read_text(encoding="utf-8"))
+          chains = data.get("chains", {})
+          bcc_ok = int(chains.get("BCC", {}).get("reachable_count", 0))
+          bccx_ok = int(chains.get("BCCX", {}).get("reachable_count", 0))
+          skip = (bcc_ok == 0 and bccx_ok == 0)
+          print(f"Reachable counts -> BCC={bcc_ok}, BCCX={bccx_ok} | skip_seed_commit={skip}")
+
+          gh_out = os.environ.get("GITHUB_OUTPUT")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as f:
+                  f.write(f"skip_commit={'true' if skip else 'false'}\n")
+          PY
+
+      # ── 2. Status & Connection Report ─────────────────────────────────────
+      - name: Probe BCC and BCCX via chainconnect_sdk
+        run: |
+          python - <<'PY'
+          import importlib.util
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          sdk_dir = Path("chainConnect.network/chainconnect-sdk")
+          spec = importlib.util.spec_from_file_location(
+              "chainconnect_sdk",
+              sdk_dir / "__init__.py",
+              submodule_search_locations=[str(sdk_dir)],
+          )
+          pkg = importlib.util.module_from_spec(spec)
+          sys.modules["chainconnect_sdk"] = pkg
+          spec.loader.exec_module(pkg)
+
+          from chainconnect_sdk import ChainConnectClient
+
+          client = ChainConnectClient(connect_timeout=6.0, io_timeout=5.0)
+          out = {
+              "BCC": client.probe_chain("BCC"),
+              "BCCX": client.probe_chain("BCCX"),
+          }
+
+          out_path = Path("network-status/connections.json")
+          out_path.parent.mkdir(parents=True, exist_ok=True)
+          out_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = [
+                  "### Relay & Seed Connection Check",
+                  "",
+                  "| Chain | Port | Best Height | Verified Endpoints | Latencies (ms) |",
+                  "| :--- | ---: | ---: | :--- | :--- |",
+              ]
+              for ticker in ("BCC", "BCCX"):
+                  r = out[ticker]
+                  eps = ", ".join(f"`{ep}`" for ep in (r.get("verified_endpoints") or [])) or "_none_"
+                  lats = ", ".join(
+                      f"`{p['endpoint']}={p['latency_ms']}`"
+                      for p in (r.get("probes") or [])
+                      if p.get("tcp_ok") and p.get("latency_ms") is not None
+                  ) or "_n/a_"
+                  height = r.get("best_height")
+                  height_s = f"`{height:,}`" if isinstance(height, int) else "`0`"
+                  lines.append(f"| `{ticker}` | `{r['port']}` | {height_s} | {eps} | {lats} |")
+              Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Render health.json and STATUS.md
+        run: python network-status/render_status.py
+
+      # ── 3. P2P Header Explorer ────────────────────────────────────────────
+      - name: Fetch P2P headers and render static explorer
+        run: |
+          python block-explorer/fetch_headers.py
+          python block-explorer/render_explorer.py
+
+      # ── 4. MeshPress Dashboard ────────────────────────────────────────────
+      - name: Build mesh-press/dist from public JSON telemetry
+        run: python mesh-press/render_mesh.py
+
+      # ── 5. Single Atomic Commit & Push ────────────────────────────────────
+      - name: Commit updated artifacts in one push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "${{ steps.seed_guard.outputs.skip_commit }}" != "true" ]; then
+            git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat
+          else
+            echo "Skipping p2p-seed commit due to 0/0 reachability guard."
+          fi
+
+          git add network-status/connections.json network-status/health.json STATUS.md
+          git add block-explorer/data block-explorer/dist
+          git add mesh-press/dist
+
+          if git diff --cached --quiet; then
+            echo "No telemetry or app changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(hub): update seeds, status, headers, and mesh dashboard"
+          git fetch origin master
+          git rebase origin/master
+          git push origin HEAD:master
+
+      # ── 6. Assemble & Deploy Unified GitHub Pages Hub ─────────────────────
+      - uses: actions/configure-pages@v5
+
+      - name: Assemble unified Pages Hub in _site/
+        run: |
+          rm -rf _site
+          mkdir -p _site/mesh _site/explorer _site/blockpress
+
+          if [ -d mesh-press/dist ]; then
+            cp -r mesh-press/dist/. _site/mesh/
+          fi
+          if [ -d block-explorer/dist ]; then
+            cp -r block-explorer/dist/. _site/explorer/
+          fi
+          if [ -d blockpress/dist ]; then
+            cp -r blockpress/dist/. _site/blockpress/
+          fi
+
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1" />
+          <title>chainConnect.network — Hub</title>
+          <style>
+            body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #090a0d; color: #e6e8ec; padding: 32px 24px; }
+            .wrap { max-width: 860px; margin: 0 auto; }
+            h1 { margin: 0 0 6px; font-size: 26px; }
+            .bcc { color: #ffa938; } .bccx { color: #2dd4bf; }
+            .sub { color: #8b92a2; font-size: 13px; margin-bottom: 24px; }
+            .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+            a.card { display: block; text-decoration: none; color: inherit; background: #111318; border: 1px solid #262b36; border-radius: 10px; padding: 18px; }
+            a.card:hover { border-color: #f38b1c; }
+            .card h2 { margin: 0 0 6px; font-size: 16px; }
+            .card p { margin: 0; color: #8b92a2; font-size: 12px; line-height: 1.5; }
+            .status { margin-top: 24px; font-size: 12px; color: #8b92a2; border-top: 1px solid #1e232d; padding-top: 14px; }
+          </style>
+          </head>
+          <body>
+            <div class="wrap">
+              <h1>chainConnect<span class="bcc">.network</span></h1>
+              <div class="sub">Zero-wallet, privacy-preserving tools for <span class="bcc">BCC</span> &amp; <span class="bccx">BCCX</span></div>
+              <div class="grid">
+                <a class="card" href="./mesh/">
+                  <h2>MeshPress</h2>
+                  <p>Live dual-chain telemetry, consensus tips, reachability, and relay latencies.</p>
+                </a>
+                <a class="card" href="./explorer/">
+                  <h2>P2P Header Explorer</h2>
+                  <p>Searchable rolling index of 2,000 P2P-synced block headers per chain.</p>
+                </a>
+                <a class="card" href="./blockpress/">
+                  <h2>BlockPress Proofs</h2>
+                  <p>Offline flat-file (<code>blk0001.dat</code>) snapshot bundle and SHA-256 digests.</p>
+                </a>
+              </div>
+              <div class="status" id="live">Loading live mesh snapshot…</div>
+            </div>
+            <script>
+              fetch("./mesh/mesh.json").then(r => r.json()).then(d => {
+                const b = d.health?.chains?.BCC || {};
+                const x = d.health?.chains?.BCCX || {};
+                document.getElementById("live").textContent =
+                  `Last sweep ${d.generated_at_utc || "n/a"} • BCC ${b.status || "?"} (${b.consensus_tip ?? "?"}) • BCCX ${x.status || "?"} (${x.consensus_tip ?? "?"})`;
+              }).catch(() => {
+                document.getElementById("live").textContent = "Live telemetry available under ./mesh/";
+              });
+            </script>
+          </body>
+          </html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
