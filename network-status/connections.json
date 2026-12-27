@@ -1,0 +1,86 @@
+{
+  "BCC": {
+    "chain": "BCC",
+    "repo": "https://github.com/bitconnectCoin/bitconnectCoin",
+    "port": 9239,
+    "magic": "325e6f86",
+    "checked_at_utc": "2026-12-27T17:43:19Z",
+    "best_height": 2430128,
+    "verified_endpoints": [
+      "144.202.27.52:9239",
+      "chainconnect.network:9239"
+    ],
+    "probes": [
+      {
+        "endpoint": "chainconnect.network:9239",
+        "family": "IPv4",
+        "tcp_ok": true,
+        "latency_ms": 126.0,
+        "magic_ok": true,
+        "checksum_ok": true,
+        "version": 60013,
+        "agent": "/Satoshi:1.1.0/",
+        "height": 2430128,
+        "clock_skew_sec": 0,
+        "gossip_addrs": 0,
+        "error": null
+      },
+      {
+        "endpoint": "144.202.27.52:9239",
+        "family": "IPv4",
+        "tcp_ok": true,
+        "latency_ms": 36.6,
+        "magic_ok": true,
+        "checksum_ok": true,
+        "version": 60013,
+        "agent": "/Satoshi:1.0.0/",
+        "height": 2430128,
+        "clock_skew_sec": -1,
+        "gossip_addrs": 0,
+        "error": null
+      }
+    ]
+  },
+  "BCCX": {
+    "chain": "BCCX",
+    "repo": "https://github.com/bitconnectCoin/bitconnectX",
+    "port": 33089,
+    "magic": "b8087209",
+    "checked_at_utc": "2026-12-27T17:43:20Z",
+    "best_height": 656015,
+    "verified_endpoints": [
+      "144.202.27.52:33089",
+      "chainconnect.network:33089"
+    ],
+    "probes": [
+      {
+        "endpoint": "chainconnect.network:33089",
+        "family": "IPv4",
+        "tcp_ok": true,
+        "latency_ms": 125.7,
+        "magic_ok": true,
+        "checksum_ok": true,
+        "version": 60013,
+        "agent": "/Satoshi:1.0.0/",
+        "height": 656015,
+        "clock_skew_sec": 0,
+        "gossip_addrs": 0,
+        "error": null
+      },
+      {
+        "endpoint": "144.202.27.52:33089",
+        "family": "IPv4",
+        "tcp_ok": true,
+        "latency_ms": 36.1,
+        "magic_ok": true,
+        "checksum_ok": true,
+        "version": 60013,
+        "agent": "/Satoshi:1.0.0/",
+        "height": 656015,
+        "clock_skew_sec": 0,
+        "gossip_addrs": 0,
+        "error": null
+      }
+    ]
+  }
+}
