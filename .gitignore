@@ -3,3 +3,9 @@ build.log
 dist-releases/
 docker/src/
 
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+_site/
