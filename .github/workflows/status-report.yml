@@ -1,0 +1,84 @@
+name: Status & Connection Report
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: status-report-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Probe BCC and BCCX via chainconnect_sdk
+        env:
+          PYTHONPATH: chainConnect.network/chainconnect-sdk
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from chainconnect_sdk import ChainConnectClient
+
+          client = ChainConnectClient(connect_timeout=6.0, io_timeout=5.0)
+          out = {
+              "BCC": client.probe_chain("BCC"),
+              "BCCX": client.probe_chain("BCCX"),
+          }
+
+          out_path = Path("network-status/connections.json")
+          out_path.parent.mkdir(parents=True, exist_ok=True)
+          out_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              lines = [
+                  "### Relay & Seed Connection Check",
+                  "",
+                  "| Chain | Port | Best Height | Verified Endpoints | Latencies (ms) |",
+                  "| :--- | ---: | ---: | :--- | :--- |",
+              ]
+              for ticker in ("BCC", "BCCX"):
+                  r = out[ticker]
+                  eps = ", ".join(f"`{ep}`" for ep in (r.get("verified_endpoints") or [])) or "_none_"
+                  lats = ", ".join(
+                      f"`{p['endpoint']}={p['latency_ms']}`"
+                      for p in (r.get("probes") or [])
+                      if p.get("tcp_ok") and p.get("latency_ms") is not None
+                  ) or "_n/a_"
+                  height = r.get("best_height")
+                  height_s = f"`{height:,}`" if isinstance(height, int) else "`0`"
+                  lines.append(f"| `{ticker}` | `{r['port']}` | {height_s} | {eps} | {lats} |")
+              Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Render health.json and STATUS.md
+        run: python network-status/render_status.py
+
+      - name: Commit updated status artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add network-status/connections.json network-status/health.json STATUS.md
+          if git diff --cached --quiet; then
+            echo "No status changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(network-status): update connections printout and STATUS.md"
+          git fetch origin master
+          git rebase origin/master
+          git push origin HEAD:master

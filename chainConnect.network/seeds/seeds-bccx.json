@@ -1,0 +1,13 @@
+{
+  "chain": "BCCX",
+  "repo": "https://github.com/bitconnectCoin/bitconnectX",
+  "port": 33089,
+  "manifest_fallback": "p2p-seed/peers.json",
+  "updated_utc": "2026-12-27T15:49:00Z",
+  "relays": [
+    "chainconnect.network:33089"
+  ],
+  "fallbacks": [
+    "144.202.27.52:33089"
+  ]
+}

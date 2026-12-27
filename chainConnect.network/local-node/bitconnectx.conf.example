@@ -1,0 +1,5 @@
+server=0
+listen=1
+addnode=chainconnect.network:33089
+# Fallback peers (replace/extend with verified community nodes)
+addnode=144.202.27.52:33089

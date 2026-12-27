@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor (v1.0)
+chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor (v1.1)
 Targets: Original BitconnectCoin (BCC) & BitconnectX (BCCX)
 
 Evaluates:
 - Chain tip consensus (modal height vs. best height) & split/stalled-tip alerts
 - Protocol version distribution & user-agent breakdown
 - Reachability transport breakdown (Clearnet IPv4 vs. IPv6 vs. Tor .onion)
+- Optional live relay & seed probe printout from network-status/connections.json
 - Static JSON feed (network-status/health.json) + Markdown dashboard (STATUS.md)
 """
 
@@ -18,6 +19,7 @@ from typing import Any, Dict, List
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 PEERS_JSON_PATH = REPO_ROOT / "p2p-seed" / "peers.json"
+CONNECTIONS_JSON_PATH = SCRIPT_DIR / "connections.json"
 HEALTH_JSON_PATH = SCRIPT_DIR / "health.json"
 STATUS_MD_PATH = REPO_ROOT / "STATUS.md"
 
@@ -39,6 +41,38 @@ def load_existing_history() -> List[Dict[str, Any]]:
         return history if isinstance(history, list) else []
     except (OSError, json.JSONDecodeError):
         return []
+
+
+def load_connections_section() -> List[str]:
+    if not CONNECTIONS_JSON_PATH.exists():
+        return []
+    try:
+        raw = json.loads(CONNECTIONS_JSON_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+    lines = [
+        "---",
+        "",
+        "## Live Relay & Seed Probe Printout",
+        "",
+        "| Chain | Port | Best Height | Verified Endpoints | Latency (ms) |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for ticker in ("BCC", "BCCX"):
+        entry = raw.get(ticker) or raw.get(ticker.lower()) or {}
+        probes = entry.get("probes") or []
+        verified = ", ".join(f"`{ep}`" for ep in (entry.get("verified_endpoints") or [])) or "_none_"
+        latencies = ", ".join(
+            f"`{p['endpoint']}={p['latency_ms']}`"
+            for p in probes
+            if p.get("tcp_ok") and p.get("latency_ms") is not None
+        ) or "_n/a_"
+        lines.append(
+            f"| `{ticker}` | `{entry.get('port', '')}` | `{int(entry.get('best_height') or 0):,}` | {verified} | {latencies} |"
+        )
+    lines.append("")
+    return lines
 
 
 def format_map(mapping: Dict[str, Any], prefix: str = "") -> str:
@@ -167,11 +201,12 @@ def main() -> None:
     health_doc = {
         "service": "chainConnect.network",
         "module": "network-status",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.",
         "feeds": {
             "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
             "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
+            "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json",
         },
         "updated_at_utc": generated_at,
         "chains": chains_health,
@@ -223,8 +258,10 @@ def main() -> None:
         else:
             md_lines.append(f"- **`{ticker}`:** No chain splits or stalled-tip alerts detected.")
 
+    md_lines.append("")
+    md_lines.extend(load_connections_section())
+
     md_lines.extend([
-        "",
         "---",
         "",
         "## Recent Telemetry Sweeps (Last 10 Runs)",
@@ -251,6 +288,7 @@ def main() -> None:
         "",
         "- **Dual-Chain Peer & Consensus Manifest:** `https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json`",
         "- **Network Health & Rolling History Feed:** `https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json`",
+        "- **Live Relay & Seed Probe Feed:** `https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json`",
         "",
     ])
 
