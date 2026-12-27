@@ -171,6 +171,83 @@ jobs:
       - name: Render health.json and STATUS.md
         run: python network-status/render_status.py
 
+      - name: Append sweep snapshot to network-status/history.jsonl
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          health_path = Path("network-status/health.json")
+          conn_path = Path("network-status/connections.json")
+          hist_path = Path("network-status/history.jsonl")
+
+          health = json.loads(health_path.read_text(encoding="utf-8")) if health_path.is_file() else {}
+          conn = json.loads(conn_path.read_text(encoding="utf-8")) if conn_path.is_file() else {}
+
+          ts_utc = health.get("updated_at_utc") or health.get("generated_at_utc") or conn.get("generated_at_utc")
+          if not ts_utc:
+              raise SystemExit("Missing timestamp in health.json / connections.json")
+
+          h_chains = health.get("chains") or {}
+          chains_out = {}
+
+          for ticker in ("BCC", "BCCX"):
+              hc = h_chains.get(ticker) or {}
+              cc = conn.get(ticker) or {}
+              probes = cc.get("probes") or []
+
+              lat_by_host = {}
+              for p in probes:
+                  ep = str(p.get("endpoint") or "")
+                  if p.get("tcp_ok") and p.get("latency_ms") is not None:
+                      if ep.startswith("chainconnect.network:"):
+                          lat_by_host["dns"] = round(float(p["latency_ms"]), 1)
+                      elif ep.startswith("144.202.27.52:"):
+                          lat_by_host["relay"] = round(float(p["latency_ms"]), 1)
+
+              consensus_tip = hc.get("consensus_tip")
+              if consensus_tip is None:
+                  consensus_tip = cc.get("best_height")
+              best_height = hc.get("best_height")
+              if best_height is None:
+                  best_height = cc.get("best_height")
+
+              chains_out[ticker] = {
+                  "consensus_tip": consensus_tip,
+                  "best_height": best_height,
+                  "reachable_count": hc.get("reachable_count", len(cc.get("verified_endpoints") or [])),
+                  "probed_count": hc.get("probed_count", len(probes)),
+                  "status": str(hc.get("status") or "unknown").upper(),
+                  "latency_ms": lat_by_host,
+              }
+
+          record = {"ts_utc": ts_utc, "chains": chains_out}
+
+          lines_out = []
+          seen_ts = set()
+          if hist_path.is_file():
+              for raw in hist_path.read_text(encoding="utf-8").splitlines():
+                  s = raw.strip()
+                  if not s:
+                      continue
+                  try:
+                      obj = json.loads(s)
+                      t = obj.get("ts_utc") or obj.get("timestamp_utc")
+                      if t:
+                          seen_ts.add(t)
+                  except json.JSONDecodeError:
+                      pass
+                  lines_out.append(s)
+
+          if ts_utc not in seen_ts:
+              lines_out.append(json.dumps(record, separators=(",", ":")))
+              hist_path.parent.mkdir(parents=True, exist_ok=True)
+              hist_path.write_text("\n".join(lines_out) + "\n", encoding="utf-8", newline="\n")
+              print(f"Appended history entry for {ts_utc}")
+          else:
+              print(f"History already contains {ts_utc}; skipping duplicate.")
+          PY
+
       # ── 3. P2P Header Explorer ────────────────────────────────────────────
       - name: Fetch P2P headers and render static explorer
         run: |
@@ -347,25 +424,34 @@ jobs:
           from pathlib import Path
 
           feeds_dir = Path("_site/feeds")
+          now = datetime.now(timezone.utc)
           items = []
           for p in sorted(feeds_dir.iterdir()):
-              if p.is_file() and p.name not in ("checksums.json", "SHA256SUMS.txt"):
+              if p.is_file() and p.name not in ("checksums.json", "SHA256SUMS.txt", "index.html"):
                   data = p.read_bytes()
+                  st = p.stat()
+                  mtime = datetime.fromtimestamp(st.st_mtime, tz=timezone.utc)
+                  age_hours = round(max((now - mtime).total_seconds(), 0.0) / 3600.0, 1)
                   items.append({
                       "file": p.name,
                       "size_bytes": len(data),
+                      "mtime_utc": mtime.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                      "age_hours": age_hours,
                       "sha256": hashlib.sha256(data).hexdigest(),
                   })
 
           manifest = {
-              "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "generated_at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
               "files": items,
           }
-          (feeds_dir / "checksums.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          (feeds_dir / "checksums.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+          )
 
           rows = "\n".join(
               f'<tr><td><a href="./{i["file"]}">{i["file"]}</a></td>'
               f'<td>{i["size_bytes"]:,} B</td>'
+              f'<td>{i["mtime_utc"]} ({i["age_hours"]}h)</td>'
               f'<td class="hash">{i["sha256"]}</td></tr>'
               for i in items
           )
@@ -378,7 +464,7 @@ jobs:
           <title>chainConnect.network — Feeds &amp; Checksums</title>
           <style>
             body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#090a0d; color:#e6e8ec; padding:28px 24px; }}
-            .wrap {{ max-width:960px; margin:0 auto; }}
+            .wrap {{ max-width:1080px; margin:0 auto; }}
             a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
             .meta {{ color:#8b92a2; font-size:12px; margin:6px 0 18px; }}
             table {{ width:100%; border-collapse:collapse; font-size:12px; background:#111318; border:1px solid #262b36; border-radius:8px; overflow:hidden; }}
@@ -391,11 +477,11 @@ jobs:
             <h1><a href="../">chainConnect.network</a> / Feeds</h1>
             <div class="meta">Updated {manifest["generated_at_utc"]} • <a href="./SHA256SUMS.txt">SHA256SUMS.txt</a> • <a href="./checksums.json">checksums.json</a></div>
             <table>
-              <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+              <thead><tr><th>File</th><th>Size</th><th>Last Modified (Age)</th><th>SHA-256</th></tr></thead>
               <tbody>{rows}</tbody>
             </table>
           </div></body></html>"""
-          (feeds_dir / "index.html").write_text(html, encoding="utf-8")
+          (feeds_dir / "index.html").write_text(html, encoding="utf-8", newline="\n")
           PY
 
           python - <<'PY'
@@ -454,7 +540,7 @@ jobs:
             <div class="meta">Updated {ts} • Aggregate protocol telemetry only. Zero non-opt-in residential IP retention.</div>
             <div class="grid">{''.join(cards)}</div>
           </div></body></html>"""
-          Path("_site/peers/index.html").write_text(html, encoding="utf-8")
+          Path("_site/peers/index.html").write_text(html, encoding="utf-8", newline="\n")
           PY
 
           cat > _site/index.html <<'HTML'
