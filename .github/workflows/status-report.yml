@@ -3,6 +3,10 @@ name: Status & Connection Report
 on:
   schedule:
     - cron: "15 */6 * * *"
+  workflow_run:
+    workflows: ["P2P Seed Crawler"]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +18,9 @@ permissions:
 
 jobs:
   report:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
