@@ -281,8 +281,18 @@ jobs:
           fi
 
           git commit -m "chore(hub): update seeds, status, headers, README, and mesh dashboard"
+
           git fetch origin master
+          # Guard rebase against any stray untracked/unstaged artifacts
+          STASHED=0
+          if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked -m "hub-rebase-guard" && STASHED=1
+          fi
           git rebase origin/master
+          if [ "$STASHED" -eq 1 ]; then
+            git stash pop || true
+          fi
+
           git push origin HEAD:master
 
       # ── 6. Assemble & Deploy Unified GitHub Pages Hub ─────────────────────
