@@ -33,8 +33,8 @@
 
 | Chain | Port | Best Height | Verified Endpoints | Latency (ms) |
 | :--- | :--- | :--- | :--- | :--- |
-| `BCC` | `9239` | `2,430,151` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=111.1`, `144.202.27.52:9239=19.9` |
-| `BCCX` | `33089` | `656,019` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=114.3`, `144.202.27.52:33089=19.0` |
+| `BCC` | `9239` | `2,430,152` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=107.2`, `144.202.27.52:9239=30.5` |
+| `BCCX` | `33089` | `656,019` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=100.0`, `144.202.27.52:33089=30.5` |
 
 ---
 
