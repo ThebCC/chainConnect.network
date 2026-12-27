@@ -8,7 +8,7 @@
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
     "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
   },
-  "updated_at_utc": "2026-12-27T18:27:44Z",
+  "updated_at_utc": "2026-12-27T18:52:40Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -18,13 +18,13 @@
       "status": "ONLINE",
       "badge_label": "Online",
       "badge_color": "brightgreen",
-      "probed_count": 13,
+      "probed_count": 12,
       "reachable_count": 2,
-      "consensus_height": 2430131,
-      "best_height": 2430131,
-      "blocks_since_last_sweep": 1,
+      "consensus_height": 2430133,
+      "best_height": 2430133,
+      "blocks_since_last_sweep": 2,
       "height_distribution": {
-        "2430131": 2
+        "2430133": 2
       },
       "transport_breakdown": {
         "ipv4_reachable": 2,
@@ -48,7 +48,7 @@
       "status": "DEGRADED",
       "badge_label": "Degraded",
       "badge_color": "yellow",
-      "probed_count": 7,
+      "probed_count": 6,
       "reachable_count": 1,
       "consensus_height": 656015,
       "best_height": 656015,
@@ -353,6 +353,23 @@
           "reachable_count": 2,
           "consensus_height": 2430131,
           "blocks_delta": 1,
+          "alert_count": 0
+        },
+        "BCCX": {
+          "reachable_count": 1,
+          "consensus_height": 656015,
+          "blocks_delta": 0,
+          "alert_count": 1
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-27T18:52:40Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 2,
+          "consensus_height": 2430133,
+          "blocks_delta": 2,
           "alert_count": 0
         },
         "BCCX": {
