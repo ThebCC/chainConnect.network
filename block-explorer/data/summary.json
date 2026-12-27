@@ -1,0 +1,18 @@
+{
+  "generated_at_utc": "2026-12-27T19:42:50Z",
+  "privacy": "Public P2P header sync only; zero wallet/dat access, zero IP retention.",
+  "chains": {
+    "BCC": {
+      "count": 2000,
+      "source_endpoint": "chainconnect.network:9239",
+      "latest_hash": "13e922f79762081a9c64573e7b82a8d1f7f4319f873b751269155e1c2748505c",
+      "latest_timestamp_utc": "2103-04-03T19:59:56Z"
+    },
+    "BCCX": {
+      "count": 2000,
+      "source_endpoint": "chainconnect.network:33089",
+      "latest_hash": "08829afbc2f57931af1527e37607409b6aafa75214e6249b6b555444c199626f",
+      "latest_timestamp_utc": "1970-07-10T16:00:36Z"
+    }
+  }
+}

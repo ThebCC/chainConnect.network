@@ -1,0 +1,49 @@
+name: P2P Header Explorer
+
+on:
+  workflow_run:
+    workflows: ["Status & Connection Report"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: p2p-header-explorer
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync-headers:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch P2P headers and render static explorer
+        run: |
+          python block-explorer/fetch_headers.py
+          python block-explorer/render_explorer.py
+
+      - name: Commit rolling header index and explorer bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add block-explorer/data block-explorer/dist
+          if git diff --cached --quiet; then
+            echo "No header explorer changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(block-explorer): sync rolling P2P headers"
+          git fetch origin master
+          git rebase origin/master
+          git push origin HEAD:master

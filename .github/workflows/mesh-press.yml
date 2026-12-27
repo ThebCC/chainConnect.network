@@ -52,6 +52,18 @@ jobs:
           git push origin HEAD:master
 
       - uses: actions/configure-pages@v5
+
+      - name: Stage block-explorer/dist under /explorer/
+        run: |
+          rm -rf mesh-press/dist/explorer
+          if [ -d block-explorer/dist ]; then
+            mkdir -p mesh-press/dist/explorer
+            cp -r block-explorer/dist/. mesh-press/dist/explorer/
+            echo "Staged block-explorer/dist -> mesh-press/dist/explorer"
+          else
+            echo "No block-explorer/dist directory found; skipping /explorer/ staging."
+          fi
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: mesh-press/dist
