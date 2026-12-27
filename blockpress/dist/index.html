@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>BlockPress v1.2 — chainConnect.network Dual-Chain Explorer</title>
 <style>
-  :root {
+  :root, [data-theme="dark"] {
+    --bg: #090a0d; --card: #111318; --text: #e6e8ec; --muted: #8b92a2;
+    --accent: #ffa938; --border: #262b36; --warn: #d29922; --row-hover: #1e232d;
+  }
+  [data-theme="light"] {
     --bg: #eef1f5; --card: #ffffff; --text: #161b22; --muted: #57606a;
     --accent: #b45309; --border: #d0d7de; --warn: #9a6700; --row-hover: #f6f8fa;
-  }
-  [data-theme="dark"] {
-    --bg: #0f1115; --card: #171a21; --text: #e6e8ec; --muted: #8b92a2;
-    --accent: #f59e0b; --border: #262b36; --warn: #d29922; --row-hover: #1e232d;
   }
   body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--text); padding: 24px; }
   .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -63,7 +63,7 @@ document.getElementById("meta").textContent =
 
 document.getElementById("toggleTheme").addEventListener("click", () => {
   const cur = document.documentElement.getAttribute("data-theme");
-  document.documentElement.setAttribute("data-theme", cur === "dark" ? "" : "dark");
+  document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
 });
 
 document.getElementById("exportJson").addEventListener("click", () => {

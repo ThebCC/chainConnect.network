@@ -177,9 +177,84 @@ jobs:
           python block-explorer/fetch_headers.py
           python block-explorer/render_explorer.py
 
-      # ── 4. MeshPress Dashboard ────────────────────────────────────────────
+      # ── 4. MeshPress Dashboard & README Sync ──────────────────────────────
       - name: Build mesh-press/dist from public JSON telemetry
         run: python mesh-press/render_mesh.py
+
+      - name: Sync telemetry table into README.md
+        run: |
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          readme_path = Path("README.md")
+          if not readme_path.is_file():
+              raise SystemExit("README.md not found")
+
+          mesh_path = Path("mesh-press/dist/mesh.json")
+          summary_path = Path("block-explorer/data/summary.json")
+
+          mesh = json.loads(mesh_path.read_text(encoding="utf-8")) if mesh_path.is_file() else {}
+          summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.is_file() else {}
+
+          chains = mesh.get("chains") or mesh.get("health", {}).get("chains") or {}
+          s_chains = summary.get("chains") or {}
+          ts = mesh.get("generated_at_utc") or summary.get("generated_at_utc") or "n/a"
+
+          meta = {
+              "BCC": ("9239", "325e6f86"),
+              "BCCX": ("33089", "b8087209"),
+          }
+
+          rows = []
+          for ticker, (port, magic) in meta.items():
+              c = chains.get(ticker) or {}
+              status = str(c.get("status") or c.get("state") or "unknown").upper()
+              for key in ("consensus_tip", "best_height", "tip"):
+                  if c.get(key) is not None:
+                      tip = c[key]
+                      break
+              else:
+                  tip = "n/a"
+              tip_s = f"{tip:,}" if isinstance(tip, int) else str(tip)
+              hdr_cnt = (s_chains.get(ticker) or {}).get("count", "n/a")
+              hdr_s = f"{hdr_cnt:,}" if isinstance(hdr_cnt, int) else str(hdr_cnt)
+              rows.append(f"| `{ticker}` | `{port}` | `{magic}` | `{status}` | `{tip_s}` | `{hdr_s}` | `{ts}` |")
+
+          block = "\n".join([
+              "<!-- CHAINCONNECT:HUB:START -->",
+              "## chainConnect.network Hub & Telemetry",
+              "",
+              "Zero-wallet, zero-IP-retention dual-chain hub for **BitConnect (BCC)** and **BitConnectX (BCCX)**.",
+              "",
+              "### GitHub Pages Routes",
+              "* **Hub Landing:** `https://thebcc.github.io/chainConnect.network/`",
+              "* **MeshPress Telemetry:** `https://thebcc.github.io/chainConnect.network/mesh/`",
+              "* **P2P Header Explorer:** `https://thebcc.github.io/chainConnect.network/explorer/`",
+              "* **BlockPress Proofs (`blk0001.dat`):** `https://thebcc.github.io/chainConnect.network/blockpress/`",
+              "* **Peer Telemetry:** `https://thebcc.github.io/chainConnect.network/peers/`",
+              "* **Feeds & Checksums:** `https://thebcc.github.io/chainConnect.network/feeds/`",
+              "",
+              "### Latest Snapshot Summary",
+              "| Chain | Port | Magic | Status | Consensus / Best Tip | Header Index | Last Sweep (UTC) |",
+              "| :--- | ---: | :--- | :--- | ---: | ---: | :--- |",
+              *rows,
+              "",
+              "### Public JSON & Verification Feeds",
+              "* `mesh-press/dist/mesh.json`",
+              "* `network-status/health.json`",
+              "* `network-status/connections.json`",
+              "* `network-status/history.jsonl`",
+              "* `p2p-seed/peers.json`",
+              "* `block-explorer/data/summary.json`",
+              "<!-- CHAINCONNECT:HUB:END -->",
+          ])
+
+          text = readme_path.read_text(encoding="utf-8")
+          pattern = re.compile(r"<!-- CHAINCONNECT:HUB:START -->.*?<!-- CHAINCONNECT:HUB:END -->", re.S)
+          updated = pattern.sub(block, text, count=1) if pattern.search(text) else text.rstrip() + "\n\n" + block + "\n"
+          readme_path.write_text(updated, encoding="utf-8", newline="\n")
+          PY
 
       # ── 5. Single Atomic Commit & Push ────────────────────────────────────
       - name: Commit updated artifacts in one push
@@ -193,7 +268,10 @@ jobs:
             echo "Skipping p2p-seed commit due to 0/0 reachability guard."
           fi
 
-          git add network-status/connections.json network-status/health.json STATUS.md
+          git add README.md network-status/connections.json network-status/health.json STATUS.md
+          if [ -f network-status/history.jsonl ]; then
+            git add network-status/history.jsonl
+          fi
           git add block-explorer/data block-explorer/dist
           git add mesh-press/dist
 
@@ -202,7 +280,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore(hub): update seeds, status, headers, and mesh dashboard"
+          git commit -m "chore(hub): update seeds, status, headers, README, and mesh dashboard"
           git fetch origin master
           git rebase origin/master
           git push origin HEAD:master
@@ -213,10 +291,13 @@ jobs:
       - name: Assemble unified Pages Hub in _site/
         run: |
           rm -rf _site
-          mkdir -p _site/mesh _site/explorer _site/blockpress
+          mkdir -p _site/mesh _site/explorer _site/blockpress _site/feeds _site/peers
 
           if [ -d mesh-press/dist ]; then
             cp -r mesh-press/dist/. _site/mesh/
+          fi
+          if [ -f network-status/history.jsonl ]; then
+            cp network-status/history.jsonl _site/mesh/history.jsonl
           fi
           if [ -d block-explorer/dist ]; then
             cp -r block-explorer/dist/. _site/explorer/
@@ -224,13 +305,155 @@ jobs:
           if [ -d blockpress/dist ]; then
             cp -r blockpress/dist/. _site/blockpress/
           fi
+          if [ -d assets ]; then
+            mkdir -p _site/assets
+            cp -r assets/. _site/assets/
+            cp -f assets/chainconnect.ico _site/favicon.ico 2>/dev/null || true
+          fi
 
-          cat > _site/index.html <<'HTML'
-          <!DOCTYPE html>
-          <html lang="en">
+          for src in \
+            p2p-seed/peers.json \
+            p2p-seed/peers-bcc.dat \
+            p2p-seed/peers-bccx.dat \
+            network-status/health.json \
+            network-status/connections.json \
+            network-status/history.jsonl \
+            mesh-press/dist/mesh.json \
+            block-explorer/data/summary.json
+          do
+            if [ -f "$src" ]; then
+              cp -f "$src" "_site/feeds/$(basename "$src")"
+            fi
+          done
+
+          (
+            cd _site/feeds
+            sha256sum * > SHA256SUMS.txt
+          )
+
+          python - <<'PY'
+          import hashlib, json
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          feeds_dir = Path("_site/feeds")
+          items = []
+          for p in sorted(feeds_dir.iterdir()):
+              if p.is_file() and p.name not in ("checksums.json", "SHA256SUMS.txt"):
+                  data = p.read_bytes()
+                  items.append({
+                      "file": p.name,
+                      "size_bytes": len(data),
+                      "sha256": hashlib.sha256(data).hexdigest(),
+                  })
+
+          manifest = {
+              "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "files": items,
+          }
+          (feeds_dir / "checksums.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+          rows = "\n".join(
+              f'<tr><td><a href="./{i["file"]}">{i["file"]}</a></td>'
+              f'<td>{i["size_bytes"]:,} B</td>'
+              f'<td class="hash">{i["sha256"]}</td></tr>'
+              for i in items
+          )
+          html = f"""<!DOCTYPE html>
+          <html lang="en" data-theme="dark">
           <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width,initial-scale=1" />
+          <link rel="icon" href="../favicon.ico" />
+          <title>chainConnect.network — Feeds &amp; Checksums</title>
+          <style>
+            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#090a0d; color:#e6e8ec; padding:28px 24px; }}
+            .wrap {{ max-width:960px; margin:0 auto; }}
+            a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
+            .meta {{ color:#8b92a2; font-size:12px; margin:6px 0 18px; }}
+            table {{ width:100%; border-collapse:collapse; font-size:12px; background:#111318; border:1px solid #262b36; border-radius:8px; overflow:hidden; }}
+            th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid #262b36; }}
+            th {{ color:#8b92a2; }}
+            .hash {{ color:#2dd4bf; word-break:break-all; font-size:11px; }}
+          </style>
+          </head>
+          <body><div class="wrap">
+            <h1><a href="../">chainConnect.network</a> / Feeds</h1>
+            <div class="meta">Updated {manifest["generated_at_utc"]} • <a href="./SHA256SUMS.txt">SHA256SUMS.txt</a> • <a href="./checksums.json">checksums.json</a></div>
+            <table>
+              <thead><tr><th>File</th><th>Size</th><th>SHA-256</th></tr></thead>
+              <tbody>{rows}</tbody>
+            </table>
+          </div></body></html>"""
+          (feeds_dir / "index.html").write_text(html, encoding="utf-8")
+          PY
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          peers_path = Path("p2p-seed/peers.json")
+          peers = json.loads(peers_path.read_text(encoding="utf-8")) if peers_path.is_file() else {}
+          ts = peers.get("generated_at_utc", "n/a")
+          chains = peers.get("chains", {})
+
+          cards = []
+          for ticker, accent in (("BCC", "#ffa938"), ("BCCX", "#2dd4bf")):
+              c = chains.get(ticker, {})
+              tb = c.get("transport_breakdown", {})
+              pv = c.get("protocol_versions", {})
+              cv = c.get("client_versions", {})
+              hd = c.get("height_distribution", {})
+              ss = c.get("stage_summary", {})
+              fmt_map = lambda m: ", ".join(f"{k}: {v}" for k, v in sorted(m.items())) or "none"
+              cards.append(f"""
+              <div class="card">
+                <h2 style="color:{accent};margin:0 0 8px;">{ticker} <span class="badge">:{c.get("port","?")}</span></h2>
+                <div class="meta">Reachable {c.get("reachable_count",0)} / {c.get("probed_count",0)} • Consensus tip {c.get("consensus_height","?")}</div>
+                <table>
+                  <tr><th>Transports</th><td>IPv4: {tb.get("ipv4_reachable",0)} • IPv6: {tb.get("ipv6_reachable",0)} • Onion: {tb.get("onion_advertised",0)}</td></tr>
+                  <tr><th>Protocol Versions</th><td>{fmt_map(pv)}</td></tr>
+                  <tr><th>Client User Agents</th><td>{fmt_map(cv)}</td></tr>
+                  <tr><th>Height Distribution</th><td>{fmt_map(hd)}</td></tr>
+                  <tr><th>Handshake OK / EOF</th><td>{ss.get("handshake_ok",0)} / {ss.get("handshake_eof",0)}</td></tr>
+                </table>
+              </div>""")
+
+          html = f"""<!DOCTYPE html>
+          <html lang="en" data-theme="dark">
+          <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1" />
+          <link rel="icon" href="../favicon.ico" />
+          <title>chainConnect.network — Aggregate Peer Telemetry</title>
+          <style>
+            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#090a0d; color:#e6e8ec; padding:28px 24px; }}
+            .wrap {{ max-width:960px; margin:0 auto; }}
+            a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
+            .meta {{ color:#8b92a2; font-size:12px; margin:6px 0 14px; }}
+            .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:16px; }}
+            .card {{ background:#111318; border:1px solid #262b36; border-radius:10px; padding:16px; }}
+            .badge {{ font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid #262b36; color:#e6e8ec; }}
+            table {{ width:100%; border-collapse:collapse; font-size:12px; }}
+            th, td {{ text-align:left; padding:7px 4px; border-bottom:1px solid #262b36; vertical-align:top; }}
+            th {{ color:#8b92a2; width:42%; }}
+          </style>
+          </head>
+          <body><div class="wrap">
+            <h1><a href="../">chainConnect.network</a> / Peers</h1>
+            <div class="meta">Updated {ts} • Aggregate protocol telemetry only. Zero non-opt-in residential IP retention.</div>
+            <div class="grid">{''.join(cards)}</div>
+          </div></body></html>"""
+          Path("_site/peers/index.html").write_text(html, encoding="utf-8")
+          PY
+
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en" data-theme="dark">
+          <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1" />
+          <link rel="icon" href="./favicon.ico" />
           <title>chainConnect.network — Hub</title>
           <style>
             body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #090a0d; color: #e6e8ec; padding: 32px 24px; }
@@ -263,18 +486,48 @@ jobs:
                   <h2>BlockPress Proofs</h2>
                   <p>Offline flat-file (<code>blk0001.dat</code>) snapshot bundle and SHA-256 digests.</p>
                 </a>
+                <a class="card" href="./peers/">
+                  <h2>Peer Telemetry</h2>
+                  <p>Aggregate protocol versions, user agents, transports, and height distribution (zero residential IPs).</p>
+                </a>
+                <a class="card" href="./feeds/">
+                  <h2>Feeds &amp; Checksums</h2>
+                  <p>Raw JSON/JSONL endpoints, bootstrap <code>peers.dat</code> files, and <code>SHA256SUMS.txt</code>.</p>
+                </a>
               </div>
               <div class="status" id="live">Loading live mesh snapshot…</div>
             </div>
             <script>
-              fetch("./mesh/mesh.json").then(r => r.json()).then(d => {
-                const b = d.health?.chains?.BCC || {};
-                const x = d.health?.chains?.BCCX || {};
-                document.getElementById("live").textContent =
-                  `Last sweep ${d.generated_at_utc || "n/a"} • BCC ${b.status || "?"} (${b.consensus_tip ?? "?"}) • BCCX ${x.status || "?"} (${x.consensus_tip ?? "?"})`;
-              }).catch(() => {
-                document.getElementById("live").textContent = "Live telemetry available under ./mesh/";
-              });
+              fetch("./mesh/mesh.json")
+                .then(r => r.json())
+                .then(d => {
+                  const chains = d.chains || d.health?.chains || d;
+                  const pick = (ticker) => {
+                    const c = chains?.[ticker] || d?.[ticker] || {};
+                    const status = (c.status || c.network_status || c.state || "unknown")
+                      .toString()
+                      .toUpperCase();
+                    const rawTip =
+                      c.consensus_tip ??
+                      c.best_height ??
+                      c.tip_height ??
+                      c.tip ??
+                      c.height ??
+                      c.blocks;
+                    const tip =
+                      typeof rawTip === "number"
+                        ? rawTip.toLocaleString()
+                        : (rawTip ?? "n/a");
+                    return `${ticker} ${status} (${tip})`;
+                  };
+                  const ts = d.generated_at_utc || d.built_at_utc || d.timestamp_utc || "n/a";
+                  document.getElementById("live").textContent =
+                    `Last sweep ${ts} • ${pick("BCC")} • ${pick("BCCX")}`;
+                })
+                .catch(() => {
+                  document.getElementById("live").textContent =
+                    "Live telemetry available under ./mesh/";
+                });
             </script>
           </body>
           </html>
