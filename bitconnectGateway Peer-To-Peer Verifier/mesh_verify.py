@@ -19,7 +19,7 @@ import time
 import tkinter as tk
 import webbrowser
 from collections import deque
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
 from tkinter import ttk
 
@@ -455,7 +455,7 @@ def discover_peers(
     pool_workers = max(1, min(workers, MAXIMUM_WORKERS))
 
     with ThreadPoolExecutor(max_workers=pool_workers) as pool:
-        pending = set()
+        pending: dict[Future[dict], tuple[int, str, int]] = {}
         while (queue or pending) and probed < max_peers:
             if stop_event and stop_event.is_set():
                 stopped = True
@@ -466,16 +466,14 @@ def discover_peers(
             while queue and len(pending) < pool_workers and probed + len(pending) < max_peers:
                 ip, port, hop, magic, proto = queue.popleft()
                 fut = pool.submit(_probe_peer, ip, port, magic, proto, timeout_s, stop_event)
-                pending.add((fut, hop, magic, proto))
+                pending[fut] = (hop, magic, proto)
 
             if not pending:
                 break
 
-            fut_map = {item[0]: item for item in pending}
-            done_futs, _ = wait(list(fut_map.keys()), timeout=0.25, return_when=FIRST_COMPLETED)
+            done_futs, _ = wait(list(pending.keys()), timeout=0.25, return_when=FIRST_COMPLETED)
             for fut in done_futs:
-                _, hop, magic, proto = fut_map.pop(fut)
-                pending = {x for x in pending if x[0] is not fut}
+                hop, magic, proto = pending.pop(fut)
                 probed += 1
                 try:
                     rec = fut.result()
@@ -538,7 +536,10 @@ def discover_peers(
                 f"{r['ip']}:{r['port']} | {_chain_for_port(r['port'])} | {r['failure']} | hop={r['hop']}"
             )
 
-    if len(live_recs) >= 2 and len({_network_prefix(r["ip"]) for r in live_recs}) >= 2:
+    all_lines = list(dict.fromkeys(all_lines))
+    live_prefixes = {p for r in live_recs for p in (_network_prefix(r["ip"]),) if p}
+
+    if len(live_recs) >= 2 and len(live_prefixes) >= 2:
         health = "Healthy Quorum"
     elif live_recs:
         health = "Degraded Quorum"
@@ -717,6 +718,12 @@ def main() -> int:
             stop_event.set()
             inspector_var.set("Stopping search and presenting peers found so far...")
 
+    def _safe_int(var: tk.StringVar, default: int, lo: int, hi: int) -> int:
+        try:
+            return max(lo, min(hi, int(var.get().strip())))
+        except ValueError:
+            return default
+
     def start_search() -> None:
         if running["active"]:
             return
@@ -724,9 +731,9 @@ def main() -> int:
         stop_event.clear()
         find_btn.configure(state="disabled")
         stop_btn.configure(state="normal")
-        hops = max(0, min(MAXIMUM_HOPS, int(hops_var.get() or 2)))
-        peers = max(1, min(MAXIMUM_PEERS, int(peers_var.get() or 32)))
-        workers = max(1, min(MAXIMUM_WORKERS, int(workers_var.get() or DEFAULT_WORKERS)))
+        hops = _safe_int(hops_var, 2, 0, MAXIMUM_HOPS)
+        peers = _safe_int(peers_var, 32, 1, MAXIMUM_PEERS)
+        workers = _safe_int(workers_var, DEFAULT_WORKERS, 1, MAXIMUM_WORKERS)
 
         def work() -> None:
             res = discover_peers(
