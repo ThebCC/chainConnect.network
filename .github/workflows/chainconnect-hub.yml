@@ -430,6 +430,10 @@ jobs:
             fi
           done
 
+          echo "Working tree before rebase check:"
+          git status --porcelain || true
+          git add -u
+
           if git diff --cached --quiet; then
             echo "No telemetry or app changes to commit."
             exit 0
@@ -444,7 +448,9 @@ jobs:
                 exit 0
               fi
             else
-              git rebase --abort || true
+              if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+                git rebase --abort || true
+              fi
             fi
             echo "Rebase/push attempt $attempt collided with remote; retrying..."
             sleep $((attempt * 2))
