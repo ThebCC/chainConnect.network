@@ -1,0 +1,66 @@
+{
+  "service": "chainConnect.network/control-plane",
+  "generated_at_utc": "2026-12-28T11:56:36Z",
+  "guard_skipped_zero_peer_overwrite": {
+    "BCC": false,
+    "BCCX": false
+  },
+  "files": [
+    {
+      "path": "p2p-seed/peers.json",
+      "sha256": "df394bc8f60a152bda5e056553f4a79c93f3119ab7e19ab3b620ea5fae2c7379",
+      "size_bytes": 2214,
+      "mtime_utc": "2026-12-28T11:56:35Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "p2p-seed/peers-bcc.dat",
+      "sha256": "666fa8332bdd728f7e058a442fa0e5815bd066e5cdb82d9d4a993bc417527767",
+      "size_bytes": 216,
+      "mtime_utc": "2026-12-28T11:56:35Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "p2p-seed/peers-bccx.dat",
+      "sha256": "bb3a243091749d5bdf44358c6ed580b9913a29e47c4a1dce91e2080d48548e9a",
+      "size_bytes": 216,
+      "mtime_utc": "2026-12-28T11:56:35Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "p2p-seed/SHA256SUMS",
+      "sha256": "86245267a5f45f4c513fda8cb6db5708783691f59e9ff055a3ebb0c66f2a5629",
+      "size_bytes": 161,
+      "mtime_utc": "2026-12-28T11:56:35Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "network-status/health.json",
+      "sha256": "3ba9273161620e6fe2f31c5b3d33673e7d02ed09969a354e4b278742d531c571",
+      "size_bytes": 12379,
+      "mtime_utc": "2026-12-28T11:56:36Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "network-status/connections.json",
+      "sha256": "aaf09d6861511da21e46e0f8e611cc4f191ec4f981bfa8a2e1224b122f632bc4",
+      "size_bytes": 2124,
+      "mtime_utc": "2026-12-28T11:56:36Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "network-status/history.jsonl",
+      "sha256": "c915f675549491d3c27276b62653d89a671c5edfaa93815c2d58a01240af3994",
+      "size_bytes": 2061,
+      "mtime_utc": "2026-12-28T11:56:36Z",
+      "age_hours": 0.0
+    },
+    {
+      "path": "block-explorer/data/summary.json",
+      "sha256": "a8617d57afa616c318622b69e08ccedbad6755722de3685eeb3890eab0a644a5",
+      "size_bytes": 624,
+      "mtime_utc": "2026-12-28T11:56:21Z",
+      "age_hours": 0.0
+    }
+  ]
+}

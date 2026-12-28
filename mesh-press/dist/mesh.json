@@ -2,12 +2,12 @@
   "service": "chainConnect.network/MeshPress",
   "version": "1.0.0",
   "privacy_policy": "Rendered in CI from public mesh JSON telemetry only. Zero blk0001.dat, zero wallet.dat, zero IP retention.",
-  "generated_at_utc": "2026-12-27T22:14:13Z",
+  "generated_at_utc": "2026-12-28T11:56:43Z",
   "peers": {
     "service": "chainConnect.network",
     "version": "1.2.1",
     "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-    "generated_at_utc": "2026-12-27T21:57:13Z",
+    "generated_at_utc": "2026-12-28T11:56:26Z",
     "chains": {
       "BCC": {
         "name": "BitconnectCoin",
@@ -15,24 +15,23 @@
         "port": 9239,
         "protocol_version": 60013,
         "magic": "325e6f86",
-        "probed_count": 15,
-        "reachable_count": 3,
-        "consensus_height": 2430151,
-        "best_height": 2430151,
+        "probed_count": 10,
+        "reachable_count": 2,
+        "consensus_height": 2430256,
+        "best_height": 2430256,
         "height_distribution": {
-          "2430151": 3
+          "2430256": 2
         },
         "transport_breakdown": {
-          "ipv4_reachable": 3,
+          "ipv4_reachable": 2,
           "ipv6_reachable": 0,
           "onion_advertised": 0
         },
         "protocol_versions": {
-          "60013": 3
+          "60013": 2
         },
         "client_versions": {
-          "Satoshi:1.1.0": 2,
-          "Satoshi:1.0.0": 1
+          "Satoshi:1.1.0": 2
         },
         "public_opt_in_peers": [],
         "stage_summary": {
@@ -58,10 +57,10 @@
         "magic": "b8087209",
         "probed_count": 6,
         "reachable_count": 1,
-        "consensus_height": 656019,
-        "best_height": 656019,
+        "consensus_height": 656029,
+        "best_height": 656029,
         "height_distribution": {
-          "656019": 1
+          "656029": 1
         },
         "transport_breakdown": {
           "ipv4_reachable": 1,
@@ -95,14 +94,14 @@
   "health": {
     "service": "chainConnect.network",
     "module": "network-status",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.",
     "feeds": {
       "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
       "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
       "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
     },
-    "updated_at_utc": "2026-12-27T21:57:13Z",
+    "updated_at_utc": "2026-12-28T11:56:26Z",
     "chains": {
       "BCC": {
         "name": "Original BitconnectCoin",
@@ -112,25 +111,26 @@
         "status": "ONLINE",
         "badge_label": "Online",
         "badge_color": "brightgreen",
-        "probed_count": 15,
-        "reachable_count": 3,
-        "consensus_height": 2430151,
-        "best_height": 2430151,
-        "blocks_since_last_sweep": 18,
+        "probed_count": 10,
+        "reachable_count": 2,
+        "relay_verified_count": 2,
+        "relay_best_height": 2430256,
+        "consensus_height": 2430256,
+        "best_height": 2430256,
+        "blocks_since_last_sweep": 83,
         "height_distribution": {
-          "2430151": 3
+          "2430256": 2
         },
         "transport_breakdown": {
-          "ipv4_reachable": 3,
+          "ipv4_reachable": 2,
           "ipv6_reachable": 0,
           "onion_advertised": 0
         },
         "protocol_versions": {
-          "60013": 3
+          "60013": 2
         },
         "client_versions": {
-          "Satoshi:1.1.0": 2,
-          "Satoshi:1.0.0": 1
+          "Satoshi:1.1.0": 2
         },
         "public_opt_in_count": 0,
         "alerts": []
@@ -145,11 +145,13 @@
         "badge_color": "yellow",
         "probed_count": 6,
         "reachable_count": 1,
-        "consensus_height": 656019,
-        "best_height": 656019,
-        "blocks_since_last_sweep": 4,
+        "relay_verified_count": 2,
+        "relay_best_height": 656029,
+        "consensus_height": 656029,
+        "best_height": 656029,
+        "blocks_since_last_sweep": 7,
         "height_distribution": {
-          "656019": 1
+          "656029": 1
         },
         "transport_breakdown": {
           "ipv4_reachable": 1,
@@ -489,6 +491,118 @@
             "alert_count": 0
           }
         }
+      },
+      {
+        "timestamp_utc": "2026-12-28T00:50:36Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 2,
+            "consensus_height": 2430164,
+            "blocks_delta": 13,
+            "alert_count": 0
+          },
+          "BCCX": {
+            "reachable_count": 0,
+            "consensus_height": 0,
+            "blocks_delta": 0,
+            "alert_count": 1
+          }
+        }
+      },
+      {
+        "timestamp_utc": "2026-12-28T01:19:18Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 3,
+            "relay_verified_count": 2,
+            "consensus_height": 2430165,
+            "blocks_delta": 1,
+            "alert_count": 0
+          },
+          "BCCX": {
+            "reachable_count": 1,
+            "relay_verified_count": 2,
+            "consensus_height": 656022,
+            "blocks_delta": 0,
+            "alert_count": 0
+          }
+        }
+      },
+      {
+        "timestamp_utc": "2026-12-28T01:25:44Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 2,
+            "relay_verified_count": 2,
+            "consensus_height": 2430165,
+            "blocks_delta": 0,
+            "alert_count": 1
+          },
+          "BCCX": {
+            "reachable_count": 0,
+            "relay_verified_count": 2,
+            "consensus_height": 656022,
+            "blocks_delta": 0,
+            "alert_count": 1
+          }
+        }
+      },
+      {
+        "timestamp_utc": "2026-12-28T01:48:27Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 3,
+            "relay_verified_count": 2,
+            "consensus_height": 2430171,
+            "blocks_delta": 6,
+            "alert_count": 1
+          },
+          "BCCX": {
+            "reachable_count": 1,
+            "relay_verified_count": 2,
+            "consensus_height": 656022,
+            "blocks_delta": 0,
+            "alert_count": 1
+          }
+        }
+      },
+      {
+        "timestamp_utc": "2026-12-28T02:19:55Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 2,
+            "relay_verified_count": 2,
+            "consensus_height": 2430173,
+            "blocks_delta": 2,
+            "alert_count": 0
+          },
+          "BCCX": {
+            "reachable_count": 1,
+            "relay_verified_count": 2,
+            "consensus_height": 656022,
+            "blocks_delta": 0,
+            "alert_count": 1
+          }
+        }
+      },
+      {
+        "timestamp_utc": "2026-12-28T11:56:26Z",
+        "chains": {
+          "BCC": {
+            "reachable_count": 2,
+            "relay_verified_count": 2,
+            "consensus_height": 2430256,
+            "blocks_delta": 83,
+            "alert_count": 0
+          },
+          "BCCX": {
+            "reachable_count": 1,
+            "relay_verified_count": 2,
+            "consensus_height": 656029,
+            "blocks_delta": 7,
+            "alert_count": 0
+          }
+        }
       }
     ]
   },
@@ -498,8 +612,8 @@
       "repo": "https://github.com/bitconnectCoin/bitconnectCoin",
       "port": 9239,
       "magic": "325e6f86",
-      "checked_at_utc": "2026-12-27T22:13:53Z",
-      "best_height": 2430152,
+      "checked_at_utc": "2026-12-28T11:56:36Z",
+      "best_height": 2430256,
       "verified_endpoints": [
         "144.202.27.52:9239",
         "chainconnect.network:9239"
@@ -509,12 +623,12 @@
           "endpoint": "chainconnect.network:9239",
           "family": "IPv4",
           "tcp_ok": true,
-          "latency_ms": 107.2,
+          "latency_ms": 86.0,
           "magic_ok": true,
           "checksum_ok": true,
           "version": 60013,
           "agent": "/Satoshi:1.1.0/",
-          "height": 2430152,
+          "height": 2430256,
           "clock_skew_sec": 0,
           "gossip_addrs": 0,
           "error": null
@@ -523,13 +637,13 @@
           "endpoint": "144.202.27.52:9239",
           "family": "IPv4",
           "tcp_ok": true,
-          "latency_ms": 30.5,
+          "latency_ms": 11.0,
           "magic_ok": true,
           "checksum_ok": true,
           "version": 60013,
           "agent": "/Satoshi:1.0.0/",
-          "height": 2430152,
-          "clock_skew_sec": -1,
+          "height": 2430256,
+          "clock_skew_sec": 0,
           "gossip_addrs": 0,
           "error": null
         }
@@ -540,8 +654,8 @@
       "repo": "https://github.com/bitconnectCoin/bitconnectX",
       "port": 33089,
       "magic": "b8087209",
-      "checked_at_utc": "2026-12-27T22:13:54Z",
-      "best_height": 656019,
+      "checked_at_utc": "2026-12-28T11:56:36Z",
+      "best_height": 656029,
       "verified_endpoints": [
         "144.202.27.52:33089",
         "chainconnect.network:33089"
@@ -551,12 +665,12 @@
           "endpoint": "chainconnect.network:33089",
           "family": "IPv4",
           "tcp_ok": true,
-          "latency_ms": 100.0,
+          "latency_ms": 85.1,
           "magic_ok": true,
           "checksum_ok": true,
           "version": 60013,
           "agent": "/Satoshi:1.0.0/",
-          "height": 656019,
+          "height": 656029,
           "clock_skew_sec": 0,
           "gossip_addrs": 0,
           "error": null
@@ -565,13 +679,13 @@
           "endpoint": "144.202.27.52:33089",
           "family": "IPv4",
           "tcp_ok": true,
-          "latency_ms": 30.5,
+          "latency_ms": 10.3,
           "magic_ok": true,
           "checksum_ok": true,
           "version": 60013,
           "agent": "/Satoshi:1.0.0/",
-          "height": 656019,
-          "clock_skew_sec": 1,
+          "height": 656029,
+          "clock_skew_sec": 0,
           "gossip_addrs": 0,
           "error": null
         }
