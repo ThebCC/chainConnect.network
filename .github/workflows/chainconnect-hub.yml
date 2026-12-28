@@ -375,6 +375,13 @@ jobs:
       # ── 6. Assemble & Deploy Unified GitHub Pages Hub ─────────────────────
       - uses: actions/configure-pages@v5
 
+            - name: Advisory privacy and helper unit tests
+        continue-on-error: true
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
+          python tests/lint_telemetry_privacy.py
+
+    
       - name: Assemble unified Pages Hub in _site/
         run: |
           rm -rf _site

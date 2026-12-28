@@ -17,3 +17,6 @@
 1. Confirm third-party peers (outside LAN/cellular tests) stay connected on `9239` and `33089`.
 2. Verify zero cross-chain magic/port bleed.
 3. Bounce the tunnel once and confirm fallback to `p2p-seed` / `dns-seeder` artifacts.
+## Detached Signatures & Setup Backups
+* Before modifying %APPDATA% or ~/.bitconnect*, back up existing .conf files and validate with --dry-run / --verify-only where supported by setup.ps1 and setup.sh.
+* For immutable * releases, pair SHA256SUMS.txt and provenance.json with an optional detached signature (minisign -Sm SHA256SUMS.txt or gpg --armor --detach-sign SHA256SUMS.txt).
