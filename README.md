@@ -14,8 +14,8 @@ Zero-wallet, zero-IP-retention dual-chain hub for **BitConnect (BCC)** and **Bit
 ### Latest Snapshot Summary
 | Chain | Port | Magic | Status | Consensus / Best Tip | Header Index | Last Sweep (UTC) |
 | :--- | ---: | :--- | :--- | ---: | ---: | :--- |
-| `BCC` | `9239` | `325e6f86` | `DEGRADED` | `2,430,171` | `2,000` | `2026-12-28T01:48:40Z` |
-| `BCCX` | `33089` | `b8087209` | `DEGRADED` | `656,022` | `2,000` | `2026-12-28T01:48:40Z` |
+| `BCC` | `9239` | `325e6f86` | `ONLINE` | `2,430,173` | `2,000` | `2026-12-28T02:20:11Z` |
+| `BCCX` | `33089` | `b8087209` | `DEGRADED` | `656,022` | `2,000` | `2026-12-28T02:20:11Z` |
 
 ### Public JSON & Verification Feeds
 * `mesh-press/dist/mesh.json`
