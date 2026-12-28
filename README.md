@@ -8,17 +8,20 @@ Zero-wallet, zero-IP-retention dual-chain hub for **BitConnect (BCC)** and **Bit
 * **MeshPress Telemetry:** `https://thebcc.github.io/chainConnect.network/mesh/`
 * **P2P Header Explorer:** `https://thebcc.github.io/chainConnect.network/explorer/`
 * **BlockPress Proofs (`blk0001.dat`):** `https://thebcc.github.io/chainConnect.network/blockpress/`
+* **Peer Telemetry:** `https://thebcc.github.io/chainConnect.network/peers/`
+* **Feeds & Checksums:** `https://thebcc.github.io/chainConnect.network/feeds/`
 
 ### Latest Snapshot Summary
 | Chain | Port | Magic | Status | Consensus / Best Tip | Header Index | Last Sweep (UTC) |
 | :--- | ---: | :--- | :--- | ---: | ---: | :--- |
-| `BCC` | `9239` | `325e6f86` | `ONLINE` | `2,430,143` | `2,000` | `2026-12-27T20:12:22Z` |
-| `BCCX` | `33089` | `b8087209` | `DEGRADED` | `656,017` | `2,000` | `2026-12-27T20:12:22Z` |
+| `BCC` | `9239` | `325e6f86` | `ONLINE` | `2,430,151` | `2,000` | `2026-12-27T21:57:31Z` |
+| `BCCX` | `33089` | `b8087209` | `DEGRADED` | `656,019` | `2,000` | `2026-12-27T21:57:31Z` |
 
 ### Public JSON & Verification Feeds
 * `mesh-press/dist/mesh.json`
 * `network-status/health.json`
 * `network-status/connections.json`
+* `network-status/history.jsonl`
 * `p2p-seed/peers.json`
 * `block-explorer/data/summary.json`
 <!-- CHAINCONNECT:HUB:END -->

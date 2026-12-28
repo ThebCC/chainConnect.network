@@ -1,28 +1,26 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>MeshPress — chainConnect.network Live Mesh</title>
 <style>
-  :root, [data-theme="dark"] {
-    --bg: #090a0d; --card: #111318; --text: #e6e8ec; --muted: #8b92a2;
-    --accent: #ffa938; --accent-x: #2dd4bf; --relay: #60a5fa; --border: #262b36;
-    --ok: #3fb950; --warn: #d29922; --row-hover: #1a1e26;
-  }
-  [data-theme="light"] {
+  :root {
     --bg: #eef1f5; --card: #ffffff; --text: #161b22; --muted: #57606a;
-    --accent: #f38b1c; --accent-x: #14b8a6; --relay: #2563eb; --border: #d0d7de;
+    --accent: #f38b1c; --accent-x: #14b8a6; --border: #d0d7de;
     --ok: #1a7f37; --warn: #9a6700; --row-hover: #f6f8fa;
+  }
+  [data-theme="dark"] {
+    --bg: #090a0d; --card: #111318; --text: #e6e8ec; --muted: #8b92a2;
+    --accent: #ffa938; --accent-x: #2dd4bf; --border: #262b36;
+    --ok: #3fb950; --warn: #d29922; --row-hover: #1a1e26;
   }
   body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--text); padding: 24px; }
   .topbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button { font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
-  button.active { border-color: var(--accent); color: var(--accent); }
   .meta { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
-  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 12px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
   .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
   .kpi { border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 11px; }
@@ -35,10 +33,9 @@
   table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }
   th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; }
-  svg.chart { width: 100%; height: 148px; display: block; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); }
 </style>
 </head>
-<body>
+<body data-theme="dark">
   <div class="topbar">
     <div>
       <h1 style="margin:0;">MeshPress — <span class="bcc">BCC</span> &amp; <span class="bccx">BCCX</span> Live Telemetry</h1>
@@ -50,49 +47,14 @@
     </div>
   </div>
   <div class="grid" id="chains"></div>
-
-  <section class="card" style="margin-top:16px;">
-    <div class="topbar" style="margin-bottom:4px;">
-      <h2 style="margin:0;">Historical Telemetry (SVG)</h2>
-      <div class="controls" id="windowBtns">
-        <button type="button" data-days="7">7d</button>
-        <button type="button" data-days="30" class="active">30d</button>
-        <button type="button" data-days="90">90d</button>
-      </div>
-    </div>
-    <div class="charts-grid">
-      <div>
-        <div class="meta" style="margin-bottom:6px;">Tip-Height Progression (BCC vs BCCX) + Stall/Recovery</div>
-        <div id="chartTips"></div>
-      </div>
-      <div>
-        <div class="meta" style="margin-bottom:6px;">Reachability Uptime % (ONLINE / OK sweeps)</div>
-        <div id="chartUptime"></div>
-      </div>
-      <div>
-        <div class="meta" style="margin-bottom:6px;">Relay Latency (chainconnect.network vs 144.202.27.52, ms)</div>
-        <div id="chartLatency"></div>
-      </div>
-    </div>
-    <div class="meta" id="stallSummary" style="margin:10px 0 0;"></div>
-  </section>
 <script>
-const BUNDLE = {"service": "chainConnect.network/MeshPress", "version": "1.0.0", "privacy_policy": "Rendered in CI from public mesh JSON telemetry only. Zero blk0001.dat, zero wallet.dat, zero IP retention.", "generated_at_utc": "2026-12-27T19:07:59Z", "peers": {"service": "chainConnect.network", "version": "1.2.1", "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.", "generated_at_utc": "2026-12-27T18:52:40Z", "chains": {"BCC": {"name": "BitconnectCoin", "ticker": "BCC", "port": 9239, "protocol_version": 60013, "magic": "325e6f86", "probed_count": 12, "reachable_count": 2, "consensus_height": 2430133, "best_height": 2430133, "height_distribution": {"2430133": 2}, "transport_breakdown": {"ipv4_reachable": 2, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 2}, "client_versions": {"Satoshi:1.1.0": 2}, "public_opt_in_peers": [], "stage_summary": {"dns_ok": 2, "dns_failed": 0, "ipv4_open": 1, "ipv4_timeout": 0, "ipv4_refused": 1, "ipv6_open": 0, "ipv6_runner_no_ipv6": 0, "ipv6_timeout": 0, "handshake_ok": 1, "handshake_eof": 0, "handshake_magic_mismatch": 0, "handshake_protocol_timeout": 0}}, "BCCX": {"name": "BitconnectX", "ticker": "BCCX", "port": 33089, "protocol_version": 60013, "magic": "b8087209", "probed_count": 6, "reachable_count": 1, "consensus_height": 656015, "best_height": 656015, "height_distribution": {"656015": 1}, "transport_breakdown": {"ipv4_reachable": 1, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 1}, "client_versions": {"Satoshi:1.0.0": 1}, "public_opt_in_peers": [], "stage_summary": {"dns_ok": 2, "dns_failed": 0, "ipv4_open": 1, "ipv4_timeout": 0, "ipv4_refused": 1, "ipv6_open": 0, "ipv6_runner_no_ipv6": 0, "ipv6_timeout": 0, "handshake_ok": 1, "handshake_eof": 0, "handshake_magic_mismatch": 0, "handshake_protocol_timeout": 0}}}}, "health": {"service": "chainConnect.network", "module": "network-status", "version": "1.1.0", "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.", "feeds": {"peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json", "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json", "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"}, "updated_at_utc": "2026-12-27T18:52:40Z", "chains": {"BCC": {"name": "Original BitconnectCoin", "ticker": "BCC", "port": 9239, "magic": "32 5e 6f 86", "status": "ONLINE", "badge_label": "Online", "badge_color": "brightgreen", "probed_count": 12, "reachable_count": 2, "consensus_height": 2430133, "best_height": 2430133, "blocks_since_last_sweep": 2, "height_distribution": {"2430133": 2}, "transport_breakdown": {"ipv4_reachable": 2, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 2}, "client_versions": {"Satoshi:1.1.0": 2}, "public_opt_in_count": 0, "alerts": []}, "BCCX": {"name": "BitconnectX", "ticker": "BCCX", "port": 33089, "magic": "b8 08 72 09", "status": "DEGRADED", "badge_label": "Degraded", "badge_color": "yellow", "probed_count": 6, "reachable_count": 1, "consensus_height": 656015, "best_height": 656015, "blocks_since_last_sweep": 0, "height_distribution": {"656015": 1}, "transport_breakdown": {"ipv4_reachable": 1, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 1}, "client_versions": {"Satoshi:1.0.0": 1}, "public_opt_in_count": 0, "alerts": ["STALLED_TIP_NOTICE: Consensus block height remained at 656,015 since previous sweep."]}}, "history": [{"timestamp_utc": "2026-12-20T23:48:12Z", "chains": {"BCC": {"reachable_count": 1, "consensus_height": 2429836, "blocks_delta": 0, "alert_count": 0}, "BCCX": {"reachable_count": 4, "consensus_height": 655636, "blocks_delta": 0, "alert_count": 0}}}, {"timestamp_utc": "2026-12-27T12:35:31Z", "chains": {"BCC": {"reachable_count": 3, "consensus_height": 2430108, "blocks_delta": 272, "alert_count": 0}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-27T17:59:46Z", "chains": {"BCC": {"reachable_count": 1, "consensus_height": 2430130, "blocks_delta": 22, "alert_count": 0}, "BCCX": {"reachable_count": 3, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 0}}}, {"timestamp_utc": "2026-12-27T18:27:44Z", "chains": {"BCC": {"reachable_count": 2, "consensus_height": 2430131, "blocks_delta": 1, "alert_count": 0}, "BCCX": {"reachable_count": 1, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-27T18:52:40Z", "chains": {"BCC": {"reachable_count": 2, "consensus_height": 2430133, "blocks_delta": 2, "alert_count": 0}, "BCCX": {"reachable_count": 1, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 1}}}], "connections": {"BCC": {"chain": "BCC", "repo": "https://github.com/bitconnectCoin/bitconnectCoin", "port": 9239, "magic": "325e6f86", "checked_at_utc": "2026-12-27T18:53:19Z", "best_height": 2430133, "verified_endpoints": ["144.202.27.52:9239", "chainconnect.network:9239"], "probes": [{"endpoint": "chainconnect.network:9239", "family": "IPv4", "tcp_ok": true, "latency_ms": 154.3, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.1.0/", "height": 2430133, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}, {"endpoint": "144.202.27.52:9239", "family": "IPv4", "tcp_ok": true, "latency_ms": 70.1, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 2430133, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}]}, "BCCX": {"chain": "BCCX", "repo": "https://github.com/bitconnectCoin/bitconnectX", "port": 33089, "magic": "b8087209", "checked_at_utc": "2026-12-27T18:53:20Z", "best_height": 656015, "verified_endpoints": ["144.202.27.52:33089", "chainconnect.network:33089"], "probes": [{"endpoint": "chainconnect.network:33089", "family": "IPv4", "tcp_ok": true, "latency_ms": 140.7, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 656015, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}, {"endpoint": "144.202.27.52:33089", "family": "IPv4", "tcp_ok": true, "latency_ms": 70.2, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 656015, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}]}}};
-
-const THEME_KEY = "meshpress_theme";
-const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
-if (savedTheme === "dark" || savedTheme === "light") {
-  document.documentElement.setAttribute("data-theme", savedTheme);
-}
-
+const BUNDLE = {"service": "chainConnect.network/MeshPress", "version": "1.0.0", "privacy_policy": "Rendered in CI from public mesh JSON telemetry only. Zero blk0001.dat, zero wallet.dat, zero IP retention.", "generated_at_utc": "2026-12-27T22:14:13Z", "peers": {"service": "chainConnect.network", "version": "1.2.1", "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.", "generated_at_utc": "2026-12-27T21:57:13Z", "chains": {"BCC": {"name": "BitconnectCoin", "ticker": "BCC", "port": 9239, "protocol_version": 60013, "magic": "325e6f86", "probed_count": 15, "reachable_count": 3, "consensus_height": 2430151, "best_height": 2430151, "height_distribution": {"2430151": 3}, "transport_breakdown": {"ipv4_reachable": 3, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 3}, "client_versions": {"Satoshi:1.1.0": 2, "Satoshi:1.0.0": 1}, "public_opt_in_peers": [], "stage_summary": {"dns_ok": 2, "dns_failed": 0, "ipv4_open": 1, "ipv4_timeout": 0, "ipv4_refused": 1, "ipv6_open": 0, "ipv6_runner_no_ipv6": 0, "ipv6_timeout": 0, "handshake_ok": 1, "handshake_eof": 0, "handshake_magic_mismatch": 0, "handshake_protocol_timeout": 0}}, "BCCX": {"name": "BitconnectX", "ticker": "BCCX", "port": 33089, "protocol_version": 60013, "magic": "b8087209", "probed_count": 6, "reachable_count": 1, "consensus_height": 656019, "best_height": 656019, "height_distribution": {"656019": 1}, "transport_breakdown": {"ipv4_reachable": 1, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 1}, "client_versions": {"Satoshi:1.0.0": 1}, "public_opt_in_peers": [], "stage_summary": {"dns_ok": 2, "dns_failed": 0, "ipv4_open": 1, "ipv4_timeout": 0, "ipv4_refused": 1, "ipv6_open": 0, "ipv6_runner_no_ipv6": 0, "ipv6_timeout": 0, "handshake_ok": 1, "handshake_eof": 0, "handshake_magic_mismatch": 0, "handshake_protocol_timeout": 0}}}}, "health": {"service": "chainConnect.network", "module": "network-status", "version": "1.1.0", "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.", "feeds": {"peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json", "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json", "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"}, "updated_at_utc": "2026-12-27T21:57:13Z", "chains": {"BCC": {"name": "Original BitconnectCoin", "ticker": "BCC", "port": 9239, "magic": "32 5e 6f 86", "status": "ONLINE", "badge_label": "Online", "badge_color": "brightgreen", "probed_count": 15, "reachable_count": 3, "consensus_height": 2430151, "best_height": 2430151, "blocks_since_last_sweep": 18, "height_distribution": {"2430151": 3}, "transport_breakdown": {"ipv4_reachable": 3, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 3}, "client_versions": {"Satoshi:1.1.0": 2, "Satoshi:1.0.0": 1}, "public_opt_in_count": 0, "alerts": []}, "BCCX": {"name": "BitconnectX", "ticker": "BCCX", "port": 33089, "magic": "b8 08 72 09", "status": "DEGRADED", "badge_label": "Degraded", "badge_color": "yellow", "probed_count": 6, "reachable_count": 1, "consensus_height": 656019, "best_height": 656019, "blocks_since_last_sweep": 4, "height_distribution": {"656019": 1}, "transport_breakdown": {"ipv4_reachable": 1, "ipv6_reachable": 0, "onion_advertised": 0}, "protocol_versions": {"60013": 1}, "client_versions": {"Satoshi:1.0.0": 1}, "public_opt_in_count": 0, "alerts": []}}, "history": [{"timestamp_utc": "2026-12-13T11:27:17Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-14T00:17:40Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-14T03:08:49Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-15T00:20:56Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-16T01:51:25Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-16T16:39:14Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-16T23:43:56Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-17T04:29:25Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-17T12:16:41Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-17T21:45:13Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-18T03:45:42Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-18T11:55:22Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-18T15:33:14Z", "chains": {"BCC": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-20T23:48:12Z", "chains": {"BCC": {"reachable_count": 1, "consensus_height": 2429836, "blocks_delta": 0, "alert_count": 0}, "BCCX": {"reachable_count": 4, "consensus_height": 655636, "blocks_delta": 0, "alert_count": 0}}}, {"timestamp_utc": "2026-12-27T12:35:31Z", "chains": {"BCC": {"reachable_count": 3, "consensus_height": 2430108, "blocks_delta": 272, "alert_count": 0}, "BCCX": {"reachable_count": 0, "consensus_height": 0, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-27T17:59:46Z", "chains": {"BCC": {"reachable_count": 1, "consensus_height": 2430130, "blocks_delta": 22, "alert_count": 0}, "BCCX": {"reachable_count": 3, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 0}}}, {"timestamp_utc": "2026-12-27T18:27:44Z", "chains": {"BCC": {"reachable_count": 2, "consensus_height": 2430131, "blocks_delta": 1, "alert_count": 0}, "BCCX": {"reachable_count": 1, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-27T18:52:40Z", "chains": {"BCC": {"reachable_count": 2, "consensus_height": 2430133, "blocks_delta": 2, "alert_count": 0}, "BCCX": {"reachable_count": 1, "consensus_height": 656015, "blocks_delta": 0, "alert_count": 1}}}, {"timestamp_utc": "2026-12-27T21:57:13Z", "chains": {"BCC": {"reachable_count": 3, "consensus_height": 2430151, "blocks_delta": 18, "alert_count": 0}, "BCCX": {"reachable_count": 1, "consensus_height": 656019, "blocks_delta": 4, "alert_count": 0}}}]}, "connections": {"BCC": {"chain": "BCC", "repo": "https://github.com/bitconnectCoin/bitconnectCoin", "port": 9239, "magic": "325e6f86", "checked_at_utc": "2026-12-27T22:13:53Z", "best_height": 2430152, "verified_endpoints": ["144.202.27.52:9239", "chainconnect.network:9239"], "probes": [{"endpoint": "chainconnect.network:9239", "family": "IPv4", "tcp_ok": true, "latency_ms": 107.2, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.1.0/", "height": 2430152, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}, {"endpoint": "144.202.27.52:9239", "family": "IPv4", "tcp_ok": true, "latency_ms": 30.5, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 2430152, "clock_skew_sec": -1, "gossip_addrs": 0, "error": null}]}, "BCCX": {"chain": "BCCX", "repo": "https://github.com/bitconnectCoin/bitconnectX", "port": 33089, "magic": "b8087209", "checked_at_utc": "2026-12-27T22:13:54Z", "best_height": 656019, "verified_endpoints": ["144.202.27.52:33089", "chainconnect.network:33089"], "probes": [{"endpoint": "chainconnect.network:33089", "family": "IPv4", "tcp_ok": true, "latency_ms": 100.0, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 656019, "clock_skew_sec": 0, "gossip_addrs": 0, "error": null}, {"endpoint": "144.202.27.52:33089", "family": "IPv4", "tcp_ok": true, "latency_ms": 30.5, "magic_ok": true, "checksum_ok": true, "version": 60013, "agent": "/Satoshi:1.0.0/", "height": 656019, "clock_skew_sec": 1, "gossip_addrs": 0, "error": null}]}}};
 document.getElementById("meta").textContent =
   `Built ${BUNDLE.generated_at_utc} • ${BUNDLE.privacy_policy}`;
 
 document.getElementById("toggleTheme").addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme");
-  const next = cur === "light" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", next);
-  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  const cur = document.body.getAttribute("data-theme");
+  document.body.setAttribute("data-theme", cur === "dark" ? "" : "dark");
 });
 
 document.getElementById("exportJson").addEventListener("click", () => {
@@ -105,7 +67,7 @@ document.getElementById("exportJson").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-function renderChains() {
+function render() {
   const root = document.getElementById("chains");
   root.innerHTML = "";
 
@@ -145,164 +107,7 @@ function renderChains() {
     root.appendChild(card);
   }
 }
-
-function normalizeHistoryRows(rawRows) {
-  return (rawRows || []).map(r => {
-    const ts = r.ts_utc || r.timestamp_utc;
-    const chains = {};
-    for (const t of ["BCC", "BCCX"]) {
-      const rc = r.chains?.[t] || {};
-      const tip = rc.consensus_tip ?? rc.best_height ?? null;
-      const status = (rc.status || ((rc.reachable_count ?? 0) > 0 && (rc.alert_count ?? 0) === 0 ? "ONLINE" : "DEGRADED")).toUpperCase();
-      chains[t] = {
-        consensus_tip: typeof tip === "number" && tip > 0 ? tip : null,
-        status,
-        latency_ms: rc.latency_ms || {},
-      };
-    }
-    return { ts_utc: ts, chains };
-  }).filter(r => r.ts_utc && !Number.isNaN(Date.parse(r.ts_utc)));
-}
-
-function detectMarkers(rows, ticker) {
-  const markers = [];
-  let runStart = null;
-  let prevTip = null;
-  let stalled = false;
-
-  rows.forEach((r, i) => {
-    const tip = r.chains?.[ticker]?.consensus_tip;
-    if (typeof tip !== "number") return;
-    if (prevTip !== null && tip === prevTip) {
-      if (runStart === null) runStart = i - 1;
-      if (i - runStart + 1 >= 3) {
-        stalled = true;
-        markers.push({ idx: i, type: "stall", tip, ts: r.ts_utc });
-      }
-    } else {
-      if (stalled) markers.push({ idx: i, type: "recovered", tip, ts: r.ts_utc });
-      runStart = null;
-      stalled = false;
-    }
-    prevTip = tip;
-  });
-  return markers;
-}
-
-function linePath(vals, w, h, pad, minV, maxV) {
-  const span = Math.max(maxV - minV, 1);
-  let d = "";
-  vals.forEach((v, i) => {
-    if (typeof v !== "number" || !Number.isFinite(v)) return;
-    const x = pad + (i / Math.max(vals.length - 1, 1)) * (w - pad * 2);
-    const y = h - pad - ((v - minV) / span) * (h - pad * 2);
-    d += `${d ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  return d;
-}
-
-function renderCharts(allRows, days = 30) {
-  const rows = normalizeHistoryRows(allRows);
-  const cutoff = Date.now() - days * 86400 * 1000;
-  const windowed = rows.filter(r => Date.parse(r.ts_utc) >= cutoff);
-  const data = windowed.length >= 2 ? windowed : rows;
-  if (!data.length) return;
-
-  const W = 420, H = 148, P = 20;
-  const pt = (vals, idx, minV, maxV) => [
-    P + (idx / Math.max(vals.length - 1, 1)) * (W - P * 2),
-    H - P - ((vals[idx] - minV) / Math.max(maxV - minV, 1)) * (H - P * 2),
-  ];
-
-  // 1. Tip progression (normalized 0..1 per chain so both lines stay visible)
-  const bTips = data.map(r => r.chains.BCC.consensus_tip);
-  const xTips = data.map(r => r.chains.BCCX.consensus_tip);
-  const bValid = bTips.filter(Number.isFinite);
-  const xValid = xTips.filter(Number.isFinite);
-  const bMin = bValid.length ? Math.min(...bValid) : 0, bMax = bValid.length ? Math.max(...bValid) : 1;
-  const xMin = xValid.length ? Math.min(...xValid) : 0, xMax = xValid.length ? Math.max(...xValid) : 1;
-
-  const bMarkers = detectMarkers(data, "BCC");
-  const xMarkers = detectMarkers(data, "BCCX");
-
-  const markerDots = (markers, vals, minV, maxV, fill) => markers.map(m => {
-    const [x, y] = pt(vals, m.idx, minV, maxV);
-    const stroke = m.type === "recovered" ? "var(--ok)" : "var(--warn)";
-    const r = m.type === "recovered" ? 4.5 : 3.5;
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />`;
-  }).join("");
-
-  document.getElementById("chartTips").innerHTML = `
-    <svg class="chart" viewBox="0 0 ${W} ${H}" aria-label="Tip height progression">
-      <path d="${linePath(bTips, W, H, P, bMin, bMax)}" fill="none" stroke="var(--accent)" stroke-width="2" />
-      <path d="${linePath(xTips, W, H, P, xMin, xMax)}" fill="none" stroke="var(--accent-x)" stroke-width="2" />
-      ${markerDots(bMarkers, bTips, bMin, bMax, "var(--accent)")}
-      ${markerDots(xMarkers, xTips, xMin, xMax, "var(--accent-x)")}
-      <text x="12" y="14" fill="var(--accent)" font-size="10">BCC (${bMax.toLocaleString()})</text>
-      <text x="165" y="14" fill="var(--accent-x)" font-size="10">BCCX (${xMax.toLocaleString()})</text>
-    </svg>`;
-
-  // 2. Reachability uptime %
-  const upPct = t => Math.round((data.filter(r => ["ONLINE", "OK"].includes(r.chains[t].status)).length / data.length) * 100);
-  const bUp = upPct("BCC"), xUp = upPct("BCCX");
-  const barW = W - 140;
-  document.getElementById("chartUptime").innerHTML = `
-    <svg class="chart" viewBox="0 0 ${W} ${H}" aria-label="Reachability uptime percentage">
-      <text x="20" y="34" fill="var(--text)" font-size="11">BCC Uptime: ${bUp}% (${data.length} sweeps)</text>
-      <rect x="20" y="42" width="${(barW * bUp / 100).toFixed(1)}" height="22" rx="4" fill="var(--accent)" />
-      <text x="20" y="92" fill="var(--text)" font-size="11">BCCX Uptime: ${xUp}% (${data.length} sweeps)</text>
-      <rect x="20" y="100" width="${(barW * xUp / 100).toFixed(1)}" height="22" rx="4" fill="var(--accent-x)" />
-    </svg>`;
-
-  // 3. Relay latency comparison (from history.jsonl if recorded, otherwise latest probes)
-  let dnsLat = data.map(r => r.chains.BCC.latency_ms?.dns ?? r.chains.BCCX.latency_ms?.dns);
-  let ipLat  = data.map(r => r.chains.BCC.latency_ms?.relay ?? r.chains.BCCX.latency_ms?.relay);
-  if (!dnsLat.some(Number.isFinite) && !ipLat.some(Number.isFinite)) {
-    const probes = BUNDLE.connections?.BCC?.probes || [];
-    const dns = probes.find(p => String(p.endpoint).startsWith("chainconnect.network:"))?.latency_ms;
-    const ip  = probes.find(p => String(p.endpoint).startsWith("144.202.27.52:"))?.latency_ms;
-    dnsLat = data.map(() => dns);
-    ipLat  = data.map(() => ip);
-  }
-  const latVals = [...dnsLat, ...ipLat].filter(Number.isFinite);
-  const lMin = latVals.length ? Math.min(0, ...latVals) : 0;
-  const lMax = latVals.length ? Math.max(100, ...latVals) : 100;
-
-  document.getElementById("chartLatency").innerHTML = `
-    <svg class="chart" viewBox="0 0 ${W} ${H}" aria-label="Relay latency comparison">
-      <path d="${linePath(dnsLat, W, H, P, lMin, lMax)}" fill="none" stroke="var(--accent)" stroke-width="1.8" />
-      <path d="${linePath(ipLat, W, H, P, lMin, lMax)}" fill="none" stroke="var(--relay)" stroke-width="1.8" />
-      <text x="12" y="14" fill="var(--accent)" font-size="10">chainconnect.network</text>
-      <text x="175" y="14" fill="var(--relay)" font-size="10">144.202.27.52</text>
-    </svg>`;
-
-  const lastStall = [...xMarkers].reverse().find(m => m.type === "stall");
-  const lastRec = [...xMarkers].reverse().find(m => m.type === "recovered");
-  document.getElementById("stallSummary").textContent =
-    `Window: ${days}d (${data.length} sweeps) • BCCX stalls=${xMarkers.filter(m=>m.type==="stall").length}, recoveries=${xMarkers.filter(m=>m.type==="recovered").length}` +
-    (lastStall ? ` • latest BCCX stall @ ${lastStall.tip.toLocaleString()}` : "") +
-    (lastRec ? ` • recovered @ ${lastRec.tip.toLocaleString()}` : "");
-}
-
-renderChains();
-
-fetch("./history.jsonl")
-  .then(r => (r.ok ? r.text() : ""))
-  .then(txt => {
-    const parsed = txt.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
-      try { return JSON.parse(l); } catch { return null; }
-    }).filter(Boolean);
-    const source = parsed.length ? parsed : (BUNDLE.history || []);
-    renderCharts(source, 30);
-    document.querySelectorAll("#windowBtns button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#windowBtns button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderCharts(source, Number(btn.dataset.days));
-      });
-    });
-  })
-  .catch(() => renderCharts(BUNDLE.history || [], 30));
+render();
 </script>
 </body>
 </html>
