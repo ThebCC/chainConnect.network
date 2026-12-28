@@ -349,8 +349,7 @@ jobs:
           if [ -f network-status/history.jsonl ]; then
             git add network-status/history.jsonl
           fi
-          git add block-explorer/data block-explorer/dist
-          git add mesh-press/dist
+          git add block-explorer/data
 
           if git diff --cached --quiet; then
             echo "No telemetry or app changes to commit."
