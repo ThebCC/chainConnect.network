@@ -8,68 +8,65 @@
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
     "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
   },
-  "updated_at_utc": "2026-12-28T01:19:18Z",
+  "updated_at_utc": "2026-12-28T01:25:44Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
       "ticker": "BCC",
       "port": 9239,
       "magic": "32 5e 6f 86",
-      "status": "ONLINE",
-      "badge_label": "Online",
-      "badge_color": "brightgreen",
-      "probed_count": 14,
-      "reachable_count": 3,
+      "status": "DEGRADED",
+      "badge_label": "Degraded",
+      "badge_color": "yellow",
+      "probed_count": 20,
+      "reachable_count": 2,
       "consensus_height": 2430165,
       "best_height": 2430165,
-      "blocks_since_last_sweep": 1,
+      "blocks_since_last_sweep": 0,
       "height_distribution": {
-        "2430165": 3
+        "2430165": 2
       },
       "transport_breakdown": {
-        "ipv4_reachable": 3,
+        "ipv4_reachable": 2,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 3
+        "60013": 2
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2,
-        "Satoshi:1.0.0": 1
+        "Satoshi:1.1.0": 2
       },
       "public_opt_in_count": 0,
-      "alerts": []
+      "alerts": [
+        "STALLED_TIP_NOTICE: Consensus block height remained at 2,430,165 since previous sweep."
+      ]
     },
     "BCCX": {
       "name": "BitconnectX",
       "ticker": "BCCX",
       "port": 33089,
       "magic": "b8 08 72 09",
-      "status": "DEGRADED",
-      "badge_label": "Degraded",
-      "badge_color": "yellow",
-      "probed_count": 5,
-      "reachable_count": 1,
-      "consensus_height": 656022,
-      "best_height": 656022,
+      "status": "UNREACHABLE",
+      "badge_label": "0%20Reachable",
+      "badge_color": "lightgrey",
+      "probed_count": 3,
+      "reachable_count": 0,
+      "consensus_height": 0,
+      "best_height": 0,
       "blocks_since_last_sweep": 0,
-      "height_distribution": {
-        "656022": 1
-      },
+      "height_distribution": {},
       "transport_breakdown": {
-        "ipv4_reachable": 1,
+        "ipv4_reachable": 0,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {
-        "60013": 1
-      },
-      "client_versions": {
-        "Satoshi:1.0.0": 1
-      },
+      "protocol_versions": {},
+      "client_versions": {},
       "public_opt_in_count": 0,
-      "alerts": []
+      "alerts": [
+        "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
+      ]
     }
   },
   "history": [
@@ -427,6 +424,23 @@
           "consensus_height": 656022,
           "blocks_delta": 0,
           "alert_count": 0
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-28T01:25:44Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 2,
+          "consensus_height": 2430165,
+          "blocks_delta": 0,
+          "alert_count": 1
+        },
+        "BCCX": {
+          "reachable_count": 0,
+          "consensus_height": 0,
+          "blocks_delta": 0,
+          "alert_count": 1
         }
       }
     }
