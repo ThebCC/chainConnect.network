@@ -66,21 +66,21 @@ jobs:
           cp "dist/mesh_verify${{ matrix.ext }}" staging/
           cp chainconnect.png chainconnect.ico README.md staging/ 2>/dev/null || true
       - name: Package archive
-        working-directory: bitconnectGateway Peer-To-Peer Verifier/staging
         shell: bash
         run: |
+          mkdir -p dist-release
+          STAGE_DIR="bitconnectGateway Peer-To-Peer Verifier/staging"
+          OUT_ABS="$PWD/dist-release"
           if [ "${{ runner.os }}" = "Windows" ]; then
-            7z a "../../${{ matrix.artifact }}.zip" .
+            7z a -tzip "$OUT_ABS/${{ matrix.artifact }}.zip" "./$STAGE_DIR/*"
           else
-            tar -czf "../../${{ matrix.artifact }}.tar.gz" .
+            tar -czf "$OUT_ABS/${{ matrix.artifact }}.tar.gz" -C "$STAGE_DIR" .
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
           if-no-files-found: error
-          path: |
-            bitconnectGateway Peer-To-Peer Verifier/*.zip
-            bitconnectGateway Peer-To-Peer Verifier/*.tar.gz
+          path: dist-release/*
 
   publish:
     needs: build
