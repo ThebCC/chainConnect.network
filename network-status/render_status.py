@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
-chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor (v1.1)
+chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor (v1.2)
 Targets: Original BitconnectCoin (BCC) & BitconnectX (BCCX)
 
 Evaluates:
 - Chain tip consensus (modal height vs. best height) & split/stalled-tip alerts
 - Protocol version distribution & user-agent breakdown
 - Reachability transport breakdown (Clearnet IPv4 vs. IPv6 vs. Tor .onion)
-- Optional live relay & seed probe printout from network-status/connections.json
+- Relay/SDK probe fallback from network-status/connections.json
 - Static JSON feed (network-status/health.json) + Markdown dashboard (STATUS.md)
 """
 
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -43,12 +43,45 @@ def load_existing_history() -> List[Dict[str, Any]]:
         return []
 
 
-def load_connections_section() -> List[str]:
+def load_connections_data() -> Dict[str, Any]:
     if not CONNECTIONS_JSON_PATH.exists():
-        return []
+        return {}
     try:
         raw = json.loads(CONNECTIONS_JSON_PATH.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
     except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def summarize_relay_probes(connections_raw: Dict[str, Any], ticker: str) -> Tuple[int, int]:
+    entry = connections_raw.get(ticker) or connections_raw.get(ticker.lower()) or {}
+    if not isinstance(entry, dict):
+        return 0, 0
+
+    probes = entry.get("probes") or []
+    verified_probes = [
+        p for p in probes
+        if isinstance(p, dict)
+        and p.get("tcp_ok") is True
+        and p.get("magic_ok") is not False
+        and p.get("checksum_ok") is not False
+        and not p.get("error")
+    ]
+    verified_endpoints = entry.get("verified_endpoints") or []
+    verified_count = max(len(verified_probes), len(verified_endpoints) if not probes else 0)
+
+    probe_heights = [
+        int(p.get("height") or 0)
+        for p in verified_probes
+        if int(p.get("height") or 0) > 0
+    ]
+    entry_best = int(entry.get("best_height") or 0)
+    relay_best_height = max([entry_best, *probe_heights], default=0)
+    return verified_count, relay_best_height
+
+
+def load_connections_section(connections_raw: Dict[str, Any]) -> List[str]:
+    if not connections_raw:
         return []
 
     lines = [
@@ -60,7 +93,7 @@ def load_connections_section() -> List[str]:
         "| :--- | :--- | :--- | :--- | :--- |",
     ]
     for ticker in ("BCC", "BCCX"):
-        entry = raw.get(ticker) or raw.get(ticker.lower()) or {}
+        entry = connections_raw.get(ticker) or connections_raw.get(ticker.lower()) or {}
         probes = entry.get("probes") or []
         verified = ", ".join(f"`{ep}`" for ep in (entry.get("verified_endpoints") or [])) or "_none_"
         latencies = ", ".join(
@@ -84,6 +117,7 @@ def format_map(mapping: Dict[str, Any], prefix: str = "") -> str:
 
 def evaluate_alerts(
     reachable: int,
+    relay_verified_count: int,
     consensus_height: int,
     best_height: int,
     height_dist: Dict[str, Any],
@@ -91,7 +125,12 @@ def evaluate_alerts(
 ) -> List[str]:
     alerts: List[str] = []
     if reachable == 0:
-        alerts.append("NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep.")
+        if relay_verified_count > 0:
+            alerts.append(
+                f"CRAWLER_EMPTY_RELAY_OK: 0 clearnet crawler peers responded, but {relay_verified_count} relay probe(s) verified."
+            )
+        else:
+            alerts.append("NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep.")
         return alerts
 
     if best_height > 0 and consensus_height > 0 and (best_height - consensus_height) >= SPLIT_THRESHOLD_BLOCKS:
@@ -115,6 +154,13 @@ def evaluate_alerts(
     return alerts
 
 
+def find_prior_history_entry(history: List[Dict[str, Any]], generated_at: str) -> Dict[str, Any]:
+    for entry in reversed(history):
+        if isinstance(entry, dict) and entry.get("timestamp_utc") != generated_at:
+            return entry
+    return {}
+
+
 def main() -> None:
     if not PEERS_JSON_PATH.exists():
         raise FileNotFoundError(f"Missing {PEERS_JSON_PATH}; run p2p-seed/crawler.py first.")
@@ -122,9 +168,10 @@ def main() -> None:
     peers_data = json.loads(PEERS_JSON_PATH.read_text(encoding="utf-8"))
     generated_at = peers_data.get("generated_at_utc") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     chains_raw = peers_data.get("chains", {})
+    connections_raw = load_connections_data()
 
     history = load_existing_history()
-    prev_entry = history[-1] if history and history[-1].get("timestamp_utc") != generated_at else (history[-2] if len(history) >= 2 else {})
+    prev_entry = find_prior_history_entry(history, generated_at)
     prev_chains = prev_entry.get("chains", {}) if isinstance(prev_entry, dict) else {}
 
     chains_health: Dict[str, Dict[str, Any]] = {}
@@ -134,12 +181,20 @@ def main() -> None:
         c = chains_raw.get(ticker, {})
         probed = int(c.get("probed_count", 0))
         reachable = int(c.get("reachable_count", 0))
-        consensus_height = int(c.get("consensus_height", 0))
-        best_height = int(c.get("best_height", consensus_height))
+        crawler_consensus = int(c.get("consensus_height", 0))
+        crawler_best = int(c.get("best_height", crawler_consensus))
         height_dist = c.get("height_distribution", {}) or {}
         proto_versions = c.get("protocol_versions", {}) or {}
         client_versions = c.get("client_versions", {}) or {}
         opt_in_peers = c.get("public_opt_in_peers", []) or []
+
+        relay_verified_count, relay_best_height = summarize_relay_probes(connections_raw, ticker)
+
+        consensus_height = crawler_consensus
+        best_height = crawler_best
+        if reachable == 0 and relay_verified_count > 0 and relay_best_height > 0:
+            consensus_height = relay_best_height
+            best_height = max(best_height, relay_best_height)
 
         raw_transport = c.get("transport_breakdown", {}) or {}
         transport = {
@@ -150,14 +205,29 @@ def main() -> None:
 
         prev_c = prev_chains.get(ticker, {}) if isinstance(prev_chains, dict) else {}
         prev_tip = int(prev_c.get("consensus_height", 0))
-        block_delta = (consensus_height - prev_tip) if (consensus_height > 0 and prev_tip > 0 and consensus_height >= prev_tip) else 0
+        block_delta = (
+            (consensus_height - prev_tip)
+            if (consensus_height > 0 and prev_tip > 0 and consensus_height >= prev_tip)
+            else 0
+        )
 
-        alerts = evaluate_alerts(reachable, consensus_height, best_height, height_dist, prev_tip)
+        alerts = evaluate_alerts(
+            reachable=reachable,
+            relay_verified_count=relay_verified_count,
+            consensus_height=consensus_height,
+            best_height=best_height,
+            height_dist=height_dist,
+            prev_tip=prev_tip,
+        )
 
-        if reachable >= 2 and consensus_height > 0 and not alerts:
+        non_stall_alerts = [a for a in alerts if not a.startswith("STALLED_TIP_NOTICE:")]
+
+        if reachable >= 2 and consensus_height > 0 and not non_stall_alerts:
             state, badge_color, label = "ONLINE", "brightgreen", "Online"
         elif reachable >= 1 and consensus_height > 0:
             state, badge_color, label = "DEGRADED", "yellow", "Degraded"
+        elif reachable == 0 and relay_verified_count > 0:
+            state, badge_color, label = "RELAY_ONLY", "orange", "Relay%20Only"
         elif reachable > 0:
             state, badge_color, label = "HANDSHAKE_ONLY", "orange", "Handshake%20Only"
         else:
@@ -173,6 +243,8 @@ def main() -> None:
             "badge_color": badge_color,
             "probed_count": probed,
             "reachable_count": reachable,
+            "relay_verified_count": relay_verified_count,
+            "relay_best_height": relay_best_height,
             "consensus_height": consensus_height,
             "best_height": best_height,
             "blocks_since_last_sweep": block_delta,
@@ -186,6 +258,7 @@ def main() -> None:
 
         history_chains[ticker] = {
             "reachable_count": reachable,
+            "relay_verified_count": relay_verified_count,
             "consensus_height": consensus_height,
             "blocks_delta": block_delta,
             "alert_count": len(alerts),
@@ -201,7 +274,7 @@ def main() -> None:
     health_doc = {
         "service": "chainConnect.network",
         "module": "network-status",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.",
         "feeds": {
             "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
@@ -240,6 +313,7 @@ def main() -> None:
         f"| **Consensus Chain Tip / Best Tip** | `{bcc['consensus_height']:,}` / `{bcc['best_height']:,}` | `{bccx['consensus_height']:,}` / `{bccx['best_height']:,}` |",
         f"| **Blocks Advanced (vs. Prior Sweep)** | `+{bcc['blocks_since_last_sweep']:,}` | `+{bccx['blocks_since_last_sweep']:,}` |",
         f"| **Reachable / Probed Nodes** | `{bcc['reachable_count']} / {bcc['probed_count']}` | `{bccx['reachable_count']} / {bccx['probed_count']}` |",
+        f"| **Verified Relay Probes** | `{bcc['relay_verified_count']}` | `{bccx['relay_verified_count']}` |",
         f"| **Transport Breakdown (IPv4 / IPv6 / .onion)** | `{bcc['transport_breakdown']['ipv4_reachable']}` / `{bcc['transport_breakdown']['ipv6_reachable']}` / `{bcc['transport_breakdown']['onion_advertised']}` | `{bccx['transport_breakdown']['ipv4_reachable']}` / `{bccx['transport_breakdown']['ipv6_reachable']}` / `{bccx['transport_breakdown']['onion_advertised']}` |",
         f"| **Protocol Versions** | {format_map(bcc['protocol_versions'], 'v')} | {format_map(bccx['protocol_versions'], 'v')} |",
         f"| **Observed Client User Agents** | {format_map(bcc['client_versions'])} | {format_map(bccx['client_versions'])} |",
@@ -259,7 +333,7 @@ def main() -> None:
             md_lines.append(f"- **`{ticker}`:** No chain splits or stalled-tip alerts detected.")
 
     md_lines.append("")
-    md_lines.extend(load_connections_section())
+    md_lines.extend(load_connections_section(connections_raw))
 
     md_lines.extend([
         "---",

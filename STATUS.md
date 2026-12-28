@@ -1,6 +1,6 @@
 # chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor
 
-![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Degraded-yellow?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430165-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-0%20Reachable-lightgrey?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-0-FF6B00?style=flat-square)
+![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430165-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Relay%20Only-orange?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656022-FF6B00?style=flat-square)
 
 **Last Automated Sweep (UTC):** `2026-12-28T01:25:44Z` *(runs every 6 hours via GitHub Actions)*
 
@@ -12,10 +12,11 @@
 
 | Metric | Original BitconnectCoin (`BCC`) | BitconnectX (`BCCX`) |
 | :--- | :--- | :--- |
-| **Network Status** | `DEGRADED` | `UNREACHABLE` |
-| **Consensus Chain Tip / Best Tip** | `2,430,165` / `2,430,165` | `0` / `0` |
+| **Network Status** | `ONLINE` | `RELAY_ONLY` |
+| **Consensus Chain Tip / Best Tip** | `2,430,165` / `2,430,165` | `656,022` / `656,022` |
 | **Blocks Advanced (vs. Prior Sweep)** | `+0` | `+0` |
 | **Reachable / Probed Nodes** | `2 / 20` | `0 / 3` |
+| **Verified Relay Probes** | `2` | `2` |
 | **Transport Breakdown (IPv4 / IPv6 / .onion)** | `2` / `0` / `0` | `0` / `0` / `0` |
 | **Protocol Versions** | `v60013` (2) | _None reported_ |
 | **Observed Client User Agents** | `Satoshi:1.1.0` (2) | _None reported_ |
@@ -25,7 +26,7 @@
 ### Active Consensus & Stall Alerts
 
 - **`BCC`:** STALLED_TIP_NOTICE: Consensus block height remained at 2,430,165 since previous sweep.
-- **`BCCX`:** NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep.
+- **`BCCX`:** CRAWLER_EMPTY_RELAY_OK: 0 clearnet crawler peers responded, but 2 relay probe(s) verified.
 
 ---
 
@@ -42,7 +43,7 @@
 
 | Sweep Timestamp (UTC) | BCC Chain Tip | BCC Reachable | BCCX Chain Tip | BCCX Reachable |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-28T01:25:44Z` | `2,430,165` | `2` | `0` | `0` |
+| `2026-12-28T01:25:44Z` | `2,430,165` | `2` | `656,022` | `0` |
 | `2026-12-28T01:19:18Z` | `2,430,165` | `3` | `656,022` | `1` |
 | `2026-12-28T00:50:36Z` | `2,430,164` | `2` | `0` | `0` |
 | `2026-12-27T21:57:13Z` | `2,430,151` | `3` | `656,019` | `1` |

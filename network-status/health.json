@@ -1,7 +1,7 @@
 {
   "service": "chainConnect.network",
   "module": "network-status",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "privacy_policy": "Zero non-opt-in IP retention. Tracks chain-tip consensus, transport counts, and protocol versions only.",
   "feeds": {
     "peers_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/p2p-seed/peers.json",
@@ -15,11 +15,13 @@
       "ticker": "BCC",
       "port": 9239,
       "magic": "32 5e 6f 86",
-      "status": "DEGRADED",
-      "badge_label": "Degraded",
-      "badge_color": "yellow",
+      "status": "ONLINE",
+      "badge_label": "Online",
+      "badge_color": "brightgreen",
       "probed_count": 20,
       "reachable_count": 2,
+      "relay_verified_count": 2,
+      "relay_best_height": 2430165,
       "consensus_height": 2430165,
       "best_height": 2430165,
       "blocks_since_last_sweep": 0,
@@ -47,13 +49,15 @@
       "ticker": "BCCX",
       "port": 33089,
       "magic": "b8 08 72 09",
-      "status": "UNREACHABLE",
-      "badge_label": "0%20Reachable",
-      "badge_color": "lightgrey",
+      "status": "RELAY_ONLY",
+      "badge_label": "Relay%20Only",
+      "badge_color": "orange",
       "probed_count": 3,
       "reachable_count": 0,
-      "consensus_height": 0,
-      "best_height": 0,
+      "relay_verified_count": 2,
+      "relay_best_height": 656022,
+      "consensus_height": 656022,
+      "best_height": 656022,
       "blocks_since_last_sweep": 0,
       "height_distribution": {},
       "transport_breakdown": {
@@ -65,7 +69,7 @@
       "client_versions": {},
       "public_opt_in_count": 0,
       "alerts": [
-        "NO_REACHABLE_PEERS: 0 clearnet peers responded during this sweep."
+        "CRAWLER_EMPTY_RELAY_OK: 0 clearnet crawler peers responded, but 2 relay probe(s) verified."
       ]
     }
   },
@@ -415,12 +419,14 @@
       "chains": {
         "BCC": {
           "reachable_count": 3,
+          "relay_verified_count": 2,
           "consensus_height": 2430165,
           "blocks_delta": 1,
           "alert_count": 0
         },
         "BCCX": {
           "reachable_count": 1,
+          "relay_verified_count": 2,
           "consensus_height": 656022,
           "blocks_delta": 0,
           "alert_count": 0
@@ -432,13 +438,15 @@
       "chains": {
         "BCC": {
           "reachable_count": 2,
+          "relay_verified_count": 2,
           "consensus_height": 2430165,
           "blocks_delta": 0,
           "alert_count": 1
         },
         "BCCX": {
           "reachable_count": 0,
-          "consensus_height": 0,
+          "relay_verified_count": 2,
+          "consensus_height": 656022,
           "blocks_delta": 0,
           "alert_count": 1
         }
