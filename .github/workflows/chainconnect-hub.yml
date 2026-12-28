@@ -13,6 +13,10 @@ on:
         description: "Enable verbose per-peer debug logs (0 or 1)"
         required: false
         default: "0"
+      dry_run_alerts:
+        description: "Print Discord alert transitions without posting (0 or 1)"
+        required: false
+        default: "1"
 
 concurrency:
   group: chainconnect-hub-${{ github.ref }}
@@ -114,6 +118,25 @@ jobs:
                   f.write(f"skip_commit={'true' if skip else 'false'}\n")
           PY
 
+      - name: Sync p2p-seed/SHA256SUMS with peers-*.dat
+        if: steps.seed_guard.outputs.skip_commit != 'true'
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          seed_dir = Path("p2p-seed")
+          names = ("peers-bcc.dat", "peers-bccx.dat")
+          lines = []
+          for name in names:
+              p = seed_dir / name
+              if p.exists():
+                  lines.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {name}")
+          if lines:
+              (seed_dir / "SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+              print("Updated p2p-seed/SHA256SUMS")
+          PY
+
       # ── 2. Status & Connection Report ─────────────────────────────────────
       - name: Probe BCC and BCCX via chainconnect_sdk
         run: |
@@ -124,7 +147,16 @@ jobs:
           import sys
           from pathlib import Path
 
-          sdk_dir = Path("chainConnect.network/chainconnect-sdk")
+          for candidate in (
+              Path("chainconnect-sdk"),
+              Path("chainConnect.network/chainconnect-sdk"),
+          ):
+              if (candidate / "__init__.py").exists():
+                  sdk_dir = candidate
+                  break
+          else:
+              raise FileNotFoundError("chainconnect_sdk package not found")
+
           spec = importlib.util.spec_from_file_location(
               "chainconnect_sdk",
               sdk_dir / "__init__.py",
@@ -207,7 +239,7 @@ jobs:
 
               consensus_tip = hc.get("consensus_tip")
               if consensus_tip is None:
-                  consensus_tip = cc.get("best_height")
+                  consensus_tip = hc.get("consensus_height") if hc.get("consensus_height") is not None else cc.get("best_height")
               best_height = hc.get("best_height")
               if best_height is None:
                   best_height = cc.get("best_height")
@@ -246,6 +278,46 @@ jobs:
               print(f"Appended history entry for {ts_utc}")
           else:
               print(f"History already contains {ts_utc}; skipping duplicate.")
+          PY
+
+      - name: Build control-plane checksums and delta feed
+        run: |
+          if [ -f scripts/build_control_plane.py ]; then
+            python scripts/build_control_plane.py
+          fi
+
+      - name: Evaluate zero-noise alert transitions & optional Discord webhook
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DRY_RUN_ALERTS: ${{ inputs.dry_run_alerts || '1' }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, sys, urllib.request
+          from pathlib import Path
+
+          gate = Path("network-status/alert_gate.py")
+          health = Path("network-status/health.json")
+          state = Path("network-status/.alert_state.json")
+          if not (gate.exists() and health.exists()):
+              print("Alert gate skipped (missing files)")
+              sys.exit(0)
+
+          res = subprocess.run(
+              [sys.executable, str(gate), str(health), str(state)],
+              check=True, capture_output=True, text=True,
+          )
+          payload = json.loads(res.stdout)
+          transitions = payload.get("transitions") or []
+          print("Transitions:", json.dumps(transitions))
+
+          webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+          dry_run = os.environ.get("DRY_RUN_ALERTS", "1") == "1"
+          if transitions and webhook and not dry_run:
+              lines = [f"**{t['chain']}**: `{t['previous']}` → `{t['current']}`" for t in transitions]
+              body = json.dumps({"content": "chainConnect.network transition:\n" + "\n".join(lines)}).encode("utf-8")
+              req = urllib.request.Request(webhook, data=body, headers={"Content-Type": "application/json", "User-Agent": "chainConnect-hub/1.2"})
+              with urllib.request.urlopen(req, timeout=10) as resp:
+                  print(f"Discord webhook status: {resp.status}")
           PY
 
       # ── 3. P2P Header Explorer ────────────────────────────────────────────
@@ -287,7 +359,7 @@ jobs:
           for ticker, (port, magic) in meta.items():
               c = chains.get(ticker) or {}
               status = str(c.get("status") or c.get("state") or "unknown").upper()
-              for key in ("consensus_tip", "best_height", "tip"):
+              for key in ("consensus_tip", "consensus_height", "best_height", "tip"):
                   if c.get(key) is not None:
                       tip = c[key]
                       break
@@ -322,6 +394,7 @@ jobs:
               "* `network-status/health.json`",
               "* `network-status/connections.json`",
               "* `network-status/history.jsonl`",
+              "* `network-status/checksums.json`",
               "* `p2p-seed/peers.json`",
               "* `block-explorer/data/summary.json`",
               "<!-- CHAINCONNECT:HUB:END -->",
@@ -333,52 +406,54 @@ jobs:
           readme_path.write_text(updated, encoding="utf-8", newline="\n")
           PY
 
-      # ── 5. Single Atomic Commit & Push ────────────────────────────────────
-      - name: Commit updated artifacts in one push
+      # ── 5. Local Contract Gate & Rebase-Safe Push ──────────────────────────
+      - name: Run privacy and unit contract checks
+        run: |
+          python tests/lint_telemetry_privacy.py
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Commit and rebase-push updated artifacts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           if [ "${{ steps.seed_guard.outputs.skip_commit }}" != "true" ]; then
-            git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat
+            git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat p2p-seed/SHA256SUMS
           else
             echo "Skipping p2p-seed commit due to 0/0 reachability guard."
           fi
 
-          git add README.md network-status/connections.json network-status/health.json STATUS.md
-          if [ -f network-status/history.jsonl ]; then
-            git add network-status/history.jsonl
-          fi
-          git add block-explorer/data
+          git add README.md network-status/connections.json network-status/health.json STATUS.md block-explorer/data
+          for opt in network-status/history.jsonl network-status/checksums.json network-status/deltas; do
+            if [ -e "$opt" ]; then
+              git add "$opt"
+            fi
+          done
 
           if git diff --cached --quiet; then
             echo "No telemetry or app changes to commit."
             exit 0
           fi
 
-          git commit -m "chore(hub): update seeds, status, headers, README, and mesh dashboard"
+          git commit -m "chore(hub): update seeds, checksums, status, headers, and README"
 
-          git fetch origin master
-          # Guard rebase against any stray untracked/unstaged artifacts
-          STASHED=0
-          if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git status --porcelain)" ]; then
-            git stash push --include-untracked -m "hub-rebase-guard" && STASHED=1
-          fi
-          git rebase origin/master
-          if [ "$STASHED" -eq 1 ]; then
-            git stash pop || true
-          fi
-
-          git push origin HEAD:master
+          for attempt in 1 2 3; do
+            git fetch origin master
+            if git rebase origin/master; then
+              if git push origin HEAD:master; then
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            echo "Rebase/push attempt $attempt collided with remote; retrying..."
+            sleep $((attempt * 2))
+          done
+          echo "Failed to push after 3 rebase attempts."
+          exit 1
 
       # ── 6. Assemble & Deploy Unified GitHub Pages Hub ─────────────────────
       - uses: actions/configure-pages@v5
-
-      - name: Advisory privacy and helper unit tests
-        continue-on-error: true
-        run: |
-          python -m unittest discover -s tests -p "test_*.py" -v
-          python tests/lint_telemetry_privacy.py
 
       - name: Assemble unified Pages Hub in _site/
         run: |
@@ -407,9 +482,11 @@ jobs:
             p2p-seed/peers.json \
             p2p-seed/peers-bcc.dat \
             p2p-seed/peers-bccx.dat \
+            p2p-seed/SHA256SUMS \
             network-status/health.json \
             network-status/connections.json \
             network-status/history.jsonl \
+            network-status/checksums.json \
             mesh-press/dist/mesh.json \
             block-explorer/data/summary.json
           do
