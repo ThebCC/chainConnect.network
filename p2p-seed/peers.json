@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-28T01:25:44Z",
+  "generated_at_utc": "2026-12-28T01:48:27Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,23 +10,25 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 20,
-      "reachable_count": 2,
-      "consensus_height": 2430165,
-      "best_height": 2430165,
+      "probed_count": 15,
+      "reachable_count": 3,
+      "consensus_height": 2430171,
+      "best_height": 2430171,
       "height_distribution": {
-        "2430165": 2
+        "2430171": 2,
+        "2430170": 1
       },
       "transport_breakdown": {
-        "ipv4_reachable": 2,
+        "ipv4_reachable": 3,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 3
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2
+        "Satoshi:1.1.0": 2,
+        "Satoshi:1.0.0": 1
       },
       "public_opt_in_peers": [],
       "stage_summary": {
@@ -50,18 +52,24 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 3,
-      "reachable_count": 0,
-      "consensus_height": 0,
-      "best_height": 0,
-      "height_distribution": {},
+      "probed_count": 4,
+      "reachable_count": 1,
+      "consensus_height": 656022,
+      "best_height": 656022,
+      "height_distribution": {
+        "656022": 1
+      },
       "transport_breakdown": {
-        "ipv4_reachable": 0,
+        "ipv4_reachable": 1,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {},
-      "client_versions": {},
+      "protocol_versions": {
+        "60013": 1
+      },
+      "client_versions": {
+        "Satoshi:1.0.0": 1
+      },
       "public_opt_in_peers": [],
       "stage_summary": {
         "dns_ok": 2,
