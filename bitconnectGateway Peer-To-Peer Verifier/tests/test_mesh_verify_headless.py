@@ -1,9 +1,10 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 from __future__ import annotations
 
 import socket
 import struct
 import sys
+import threading
 import unittest
 from pathlib import Path
 
@@ -21,12 +22,12 @@ def _pack_addr_entry(ip_v4: str, port: int, timestamp: int) -> bytes:
 
 
 class TestMeshVerifyHeadless(unittest.TestCase):
-    def test_parse_address_entries_empty_and_zero_count(self) -> None:
+    def test_parse_addr_body_empty_and_zero_count(self) -> None:
         now = 1766000000
-        self.assertEqual(mv._parse_address_entries(b"", 9239, now), ([], 0))
-        self.assertEqual(mv._parse_address_entries(b"\x00", 9239, now), ([], 0))
+        self.assertEqual(mv._parse_addr_body(b"", 9239, now), [])
+        self.assertEqual(mv._parse_addr_body(b"\x00", 9239, now), [])
 
-    def test_parse_address_entries_normalizes_non_target_port_and_filters_private(self) -> None:
+    def test_parse_addr_body_normalizes_port_and_filters_private(self) -> None:
         now = 1766000000
         entries_raw = (
             _pack_addr_entry("144.202.27.52", 33088, now)
@@ -34,43 +35,33 @@ class TestMeshVerifyHeadless(unittest.TestCase):
             + _pack_addr_entry("86.152.244.209", 33089, now)
         )
         body = bytes([3]) + entries_raw
-        entries, rejected = mv._parse_address_entries(body, 9239, now)
-        self.assertEqual(rejected, 1)
-        self.assertEqual(len(entries), 2)
-        self.assertEqual(entries[0][:2], ("144.202.27.52", 9239))
-        self.assertEqual(entries[1][:2], ("86.152.244.209", 33089))
+        entries = mv._parse_addr_body(body, 9239, now)
+        self.assertEqual(entries, [("144.202.27.52", 9239), ("86.152.244.209", 33089)])
 
-    def test_parse_seeds_default_fallback(self) -> None:
+    def test_parse_seeds_default(self) -> None:
         parsed = mv._parse_seeds(mv.DEFAULT_SEEDS)
         hosts = [host for host, _port in parsed]
-        self.assertEqual(hosts, ["chainconnect.network", "198.211.115.116", "159.65.9.178"])
+        self.assertEqual(hosts, ["chainconnect.network", "144.202.27.52"])
 
-    def test_filter_skew_outliers(self) -> None:
-        self.assertEqual(mv._filter_skew_outliers([10, 15, 12, 999999]), [10, 12, 15])
+    def test_compute_dual_anchor(self) -> None:
+        self.assertIsNone(mv.compute_dual_anchor(None, 656029))
+        anchor = mv.compute_dual_anchor(2430256, 656029)
+        self.assertIsInstance(anchor, str)
+        self.assertEqual(len(anchor), 16)
 
-    def test_session_memory_anchor_pruning_and_reset_guard(self) -> None:
-        mem = mv.SessionMeshMemory()
-        mem.runs = 10
-        live_record = {
-            "ip": "144.202.27.52",
-            "port": 9239,
-            "live": True,
-            "confirmed_live": True,
-            "instant_reset": False,
-        }
-        mem.record_probe(live_record, "325e6f86", 60013)
-        self.assertEqual(len(mem.verified_anchors), 1)
+    def test_session_state_anchor_expiry(self) -> None:
+        state = mv.SessionState()
+        state.runs = 10
+        state.record_anchors([{"ip": "144.202.27.52", "port": 9239, "live": True}])
+        self.assertEqual(len(state.anchor_seeds()), 1)
+        state.runs = 10 + mv.ANCHOR_EXPIRY_RUNS + 1
+        self.assertEqual(state.anchor_seeds(), [])
 
-        mem.runs = 10 + mv.ANCHOR_EXPIRY_RUNS + 1
-        with mem.lock:
-            mem.expire_old_anchors()
-        self.assertEqual(len(mem.verified_anchors), 0)
-
-        mem.verified_anchors[("144.202.27.52", 9239, "325e6f86", 60013)] = 99
-        mem.runs = 1
-        with mem.lock:
-            mem.expire_old_anchors()
-        self.assertEqual(len(mem.verified_anchors), 0)
+    def test_discover_peers_immediate_stop(self) -> None:
+        ev = threading.Event()
+        ev.set()
+        res = mv.discover_peers("127.0.0.1", max_hops=0, max_peers=2, timeout_s=0.1, stop_event=ev)
+        self.assertIn("Stopped (partial)", res["summary"])
 
 
 if __name__ == "__main__":
