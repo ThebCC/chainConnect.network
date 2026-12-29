@@ -1,8 +1,8 @@
 # chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor
 
-![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430499-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Degraded-yellow?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656040-FF6B00?style=flat-square)
+![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430585-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Degraded-yellow?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656040-FF6B00?style=flat-square)
 
-**Last Automated Sweep (UTC):** `2026-12-29T14:40:48Z` *(runs every 6 hours via GitHub Actions)*
+**Last Automated Sweep (UTC):** `2026-12-29T23:08:48Z` *(runs every 6 hours via GitHub Actions)*
 
 > **Privacy Guarantee:** Tracks non-identifying network vitals only (chain-tip consensus, IPv4/IPv6/Tor transport counts, and protocol versions). Zero residential IP addresses are ever logged or published.
 
@@ -13,9 +13,9 @@
 | Metric | Original BitconnectCoin (`BCC`) | BitconnectX (`BCCX`) |
 | :--- | :--- | :--- |
 | **Network Status** | `ONLINE` | `DEGRADED` |
-| **Consensus Chain Tip / Best Tip** | `2,430,499` / `2,430,499` | `656,040` / `656,040` |
-| **Blocks Advanced (vs. Prior Sweep)** | `+134` | `+6` |
-| **Reachable / Probed Nodes** | `2 / 14` | `1 / 5` |
+| **Consensus Chain Tip / Best Tip** | `2,430,585` / `2,430,585` | `656,040` / `656,040` |
+| **Blocks Advanced (vs. Prior Sweep)** | `+86` | `+0` |
+| **Reachable / Probed Nodes** | `2 / 18` | `1 / 4` |
 | **Verified Relay Probes** | `2` | `2` |
 | **Transport Breakdown (IPv4 / IPv6 / .onion)** | `2` / `0` / `0` | `1` / `0` / `0` |
 | **Protocol Versions** | `v60013` (2) | `v60013` (1) |
@@ -26,7 +26,7 @@
 ### Active Consensus & Stall Alerts
 
 - **`BCC`:** No chain splits or stalled-tip alerts detected.
-- **`BCCX`:** No chain splits or stalled-tip alerts detected.
+- **`BCCX`:** STALLED_TIP_NOTICE: Consensus block height remained at 656,040 since previous sweep.
 
 ---
 
@@ -34,8 +34,8 @@
 
 | Chain | Port | Best Height | Verified Endpoints | Latency (ms) |
 | :--- | :--- | :--- | :--- | :--- |
-| `BCC` | `9239` | `2,430,499` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=99.0`, `144.202.27.52:9239=31.6` |
-| `BCCX` | `33089` | `656,040` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=99.2`, `144.202.27.52:33089=35.3` |
+| `BCC` | `9239` | `2,430,585` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=88.8`, `144.202.27.52:9239=13.4` |
+| `BCCX` | `33089` | `656,040` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=82.0`, `144.202.27.52:33089=10.5` |
 
 ---
 
@@ -43,6 +43,7 @@
 
 | Sweep Timestamp (UTC) | BCC Chain Tip | BCC Reachable | BCCX Chain Tip | BCCX Reachable |
 | :--- | :--- | :--- | :--- | :--- |
+| `2026-12-29T23:08:48Z` | `2,430,585` | `2` | `656,040` | `1` |
 | `2026-12-29T14:40:48Z` | `2,430,499` | `2` | `656,040` | `1` |
 | `2026-12-29T01:33:35Z` | `2,430,365` | `2` | `656,034` | `1` |
 | `2026-12-28T15:47:50Z` | `2,430,281` | `3` | `656,030` | `1` |
@@ -52,7 +53,6 @@
 | `2026-12-28T01:25:44Z` | `2,430,165` | `2` | `656,022` | `0` |
 | `2026-12-28T01:19:18Z` | `2,430,165` | `3` | `656,022` | `1` |
 | `2026-12-28T00:50:36Z` | `2,430,164` | `2` | `0` | `0` |
-| `2026-12-27T21:57:13Z` | `2,430,151` | `3` | `656,019` | `1` |
 
 ---
 
