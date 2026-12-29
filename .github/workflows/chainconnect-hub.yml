@@ -63,21 +63,23 @@ jobs:
                           targets.append((h, int(p)))
                       else:
                           targets.append((item, default_port))
-              for host, port in targets:
+              for n, (host, port) in enumerate(targets):
+                  # Only the public seed is named; secret seeds are numbered.
+                  name = f"{host}:{port}" if n == 0 else f"secret seed {n}"
                   try:
                       infos = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
                       ips = sorted({i[4][0] for i in infos})
                   except socket.gaierror as e:
-                      print(f"[{label}] DNS IPv4 fail {host}:{port} -> {e}")
+                      print(f"[{label}] DNS IPv4 fail {name} -> errno={e.errno}")
                       continue
                   for ip in ips:
                       s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                       s.settimeout(4.0)
                       try:
                           s.connect((ip, port))
-                          print(f"[{label}] TCP IPv4 OPEN  {ip}:{port}")
+                          print(f"[{label}] TCP IPv4 OPEN  {name}")
                       except OSError as e:
-                          print(f"[{label}] TCP IPv4 FAIL  {ip}:{port} -> errno={e.errno} {e}")
+                          print(f"[{label}] TCP IPv4 FAIL  {name} -> errno={e.errno}")
                       finally:
                           s.close()
 
@@ -94,32 +96,12 @@ jobs:
           python p2p-seed/crawler.py
           python p2p-seed/build_peers.py
 
-      - name: Guard against overwriting good peer snapshots with 0/0 reachability
-        id: seed_guard
-        run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-
-          peers_path = Path("p2p-seed/peers.json")
-          if not peers_path.exists():
-              raise FileNotFoundError("Missing p2p-seed/peers.json")
-
-          data = json.loads(peers_path.read_text(encoding="utf-8"))
-          chains = data.get("chains", {})
-          bcc_ok = int(chains.get("BCC", {}).get("reachable_count", 0))
-          bccx_ok = int(chains.get("BCCX", {}).get("reachable_count", 0))
-          skip = (bcc_ok == 0 and bccx_ok == 0)
-          print(f"Reachable counts -> BCC={bcc_ok}, BCCX={bccx_ok} | skip_seed_commit={skip}")
-
-          gh_out = os.environ.get("GITHUB_OUTPUT")
-          if gh_out:
-              with open(gh_out, "a", encoding="utf-8") as f:
-                  f.write(f"skip_commit={'true' if skip else 'false'}\n")
-          PY
+      # A chain that found no peers keeps its last good bootstrap files.
+      # peers.json still reports the true (zero) count.
+      - name: Guard against overwriting good peer snapshots with 0 reachability
+        run: python scripts/guard_peer_snapshots.py
 
       - name: Sync p2p-seed/SHA256SUMS with peers-*.dat
-        if: steps.seed_guard.outputs.skip_commit != 'true'
         run: |
           python - <<'PY'
           import hashlib
@@ -417,11 +399,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ "${{ steps.seed_guard.outputs.skip_commit }}" != "true" ]; then
-            git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat p2p-seed/SHA256SUMS
-          else
-            echo "Skipping p2p-seed commit due to 0/0 reachability guard."
-          fi
+          git add p2p-seed/peers.json p2p-seed/nodes.txt p2p-seed/peers-bcc.dat p2p-seed/peers-bccx.dat p2p-seed/SHA256SUMS
 
           git add README.md network-status/connections.json network-status/health.json STATUS.md block-explorer/data
           for opt in network-status/history.jsonl network-status/checksums.json network-status/deltas; do
@@ -551,13 +529,13 @@ jobs:
           <link rel="icon" href="../favicon.ico" />
           <title>chainConnect.network — Feeds &amp; Checksums</title>
           <style>
-            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#090a0d; color:#e6e8ec; padding:28px 24px; }}
+            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#000000; color:#eeeeee; padding:28px 24px; }}
             .wrap {{ max-width:1080px; margin:0 auto; }}
             a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
-            .meta {{ color:#8b92a2; font-size:12px; margin:6px 0 18px; }}
-            table {{ width:100%; border-collapse:collapse; font-size:12px; background:#111318; border:1px solid #262b36; border-radius:8px; overflow:hidden; }}
-            th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid #262b36; }}
-            th {{ color:#8b92a2; }}
+            .meta {{ color:#b0b0b0; font-size:12px; margin:6px 0 18px; }}
+            table {{ width:100%; border-collapse:collapse; font-size:12px; background:#121212; border:1px solid #3a3a3a; border-radius:8px; overflow:hidden; }}
+            th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid #3a3a3a; }}
+            th {{ color:#b0b0b0; }}
             .hash {{ color:#2dd4bf; word-break:break-all; font-size:11px; }}
           </style>
           </head>
@@ -611,16 +589,16 @@ jobs:
           <link rel="icon" href="../favicon.ico" />
           <title>chainConnect.network — Aggregate Peer Telemetry</title>
           <style>
-            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#090a0d; color:#e6e8ec; padding:28px 24px; }}
+            body {{ margin:0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#000000; color:#eeeeee; padding:28px 24px; }}
             .wrap {{ max-width:960px; margin:0 auto; }}
             a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
-            .meta {{ color:#8b92a2; font-size:12px; margin:6px 0 14px; }}
+            .meta {{ color:#b0b0b0; font-size:12px; margin:6px 0 14px; }}
             .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:16px; }}
-            .card {{ background:#111318; border:1px solid #262b36; border-radius:10px; padding:16px; }}
-            .badge {{ font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid #262b36; color:#e6e8ec; }}
+            .card {{ background:#121212; border:1px solid #3a3a3a; border-radius:10px; padding:16px; }}
+            .badge {{ font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid #3a3a3a; color:#eeeeee; }}
             table {{ width:100%; border-collapse:collapse; font-size:12px; }}
-            th, td {{ text-align:left; padding:7px 4px; border-bottom:1px solid #262b36; vertical-align:top; }}
-            th {{ color:#8b92a2; width:42%; }}
+            th, td {{ text-align:left; padding:7px 4px; border-bottom:1px solid #3a3a3a; vertical-align:top; }}
+            th {{ color:#b0b0b0; width:42%; }}
           </style>
           </head>
           <body><div class="wrap">
@@ -640,17 +618,17 @@ jobs:
           <link rel="icon" href="./favicon.ico" />
           <title>chainConnect.network — Hub</title>
           <style>
-            body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #090a0d; color: #e6e8ec; padding: 32px 24px; }
+            body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #000000; color: #eeeeee; padding: 32px 24px; }
             .wrap { max-width: 860px; margin: 0 auto; }
             h1 { margin: 0 0 6px; font-size: 26px; }
             .bcc { color: #ffa938; } .bccx { color: #2dd4bf; }
-            .sub { color: #8b92a2; font-size: 13px; margin-bottom: 24px; }
+            .sub { color: #b0b0b0; font-size: 13px; margin-bottom: 24px; }
             .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-            a.card { display: block; text-decoration: none; color: inherit; background: #111318; border: 1px solid #262b36; border-radius: 10px; padding: 18px; }
+            a.card { display: block; text-decoration: none; color: inherit; background: #121212; border: 1px solid #3a3a3a; border-radius: 10px; padding: 18px; }
             a.card:hover { border-color: #f38b1c; }
             .card h2 { margin: 0 0 6px; font-size: 16px; }
-            .card p { margin: 0; color: #8b92a2; font-size: 12px; line-height: 1.5; }
-            .status { margin-top: 24px; font-size: 12px; color: #8b92a2; border-top: 1px solid #1e232d; padding-top: 14px; }
+            .card p { margin: 0; color: #b0b0b0; font-size: 12px; line-height: 1.5; }
+            .status { margin-top: 24px; font-size: 12px; color: #b0b0b0; border-top: 1px solid #2a2a2a; padding-top: 14px; }
           </style>
           </head>
           <body>

@@ -58,26 +58,27 @@ def main() -> None:
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>chainConnect P2P Header Explorer</title>
 <style>
-  body {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #090a0d; color: #e6e8ec; margin: 0; padding: 24px; }}
+  body {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #000000; color: #eeeeee; margin: 0; padding: 24px; }}
   .controls {{ display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }}
-  input, button {{ font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid #262b36; background: #111318; color: #e6e8ec; }}
+  input, button {{ font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid #3a3a3a; background: #121212; color: #eeeeee; }}
   input {{ min-width: 320px; }}
   table {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
-  th, td {{ text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e232d; word-break: break-all; }}
-  th {{ color: #8b92a2; }}
-  .meta {{ color: #8b92a2; font-size: 12px; }}
+  th, td {{ text-align: left; padding: 8px 6px; border-bottom: 1px solid #2a2a2a; word-break: break-all; }}
+  th {{ color: #b0b0b0; }}
+  .meta {{ color: #b0b0b0; font-size: 12px; }}
 </style>
 </head>
 <body>
   <h1 style="margin:0;">chainConnect P2P Header Explorer</h1>
   <div class="meta" id="meta"></div>
+  <div class="meta" id="sync"></div>
   <div class="controls">
     <button type="button" data-chain="BCC">BCC Headers</button>
     <button type="button" data-chain="BCCX">BCCX Headers</button>
-    <input id="q" type="search" placeholder="Filter by hash, prev_hash, timestamp, or endpoint..." />
+    <input id="q" type="search" placeholder="Filter by height, hash, prev_hash, timestamp, or endpoint..." />
   </div>
   <table>
-    <thead><tr><th>Hash</th><th>Prev Hash</th><th>Timestamp (UTC)</th><th>Bits</th><th>Source</th></tr></thead>
+    <thead><tr><th>Height</th><th>Hash</th><th>Prev Hash</th><th>Timestamp (UTC)</th><th>Bits</th><th>Source</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
 <script>
@@ -86,17 +87,22 @@ let active = "BCC";
 document.getElementById("meta").textContent = `Generated ${{DATA.summary.generated_at_utc || "n/a"}} • ${{DATA.summary.privacy || ""}}`;
 
 function draw() {{
+  const c = (DATA.summary.chains || {{}})[active] || {{}};
+  document.getElementById("sync").textContent = c.synced === false && c.tip_height
+    ? `${{active}}: not up to date. Showing up to block ${{c.tip_height}}${{c.peer_height ? " of " + c.peer_height : ""}}.`
+    : "";
   const term = document.getElementById("q").value.trim().toLowerCase();
   const rows = (DATA[active] || []).filter(r => !term || JSON.stringify(r).toLowerCase().includes(term));
   document.getElementById("rows").innerHTML = rows.map(r => `
     <tr>
+      <td>${{r.height ?? ""}}</td>
       <td>${{r.hash}}</td>
       <td>${{r.prev_hash}}</td>
       <td>${{r.timestamp_utc}}</td>
       <td>${{r.bits}}</td>
       <td>${{r.source_endpoint || ""}}</td>
     </tr>
-  `).join("") || '<tr><td colspan="5" class="meta">No headers indexed yet.</td></tr>';
+  `).join("") || '<tr><td colspan="6" class="meta">No headers indexed yet.</td></tr>';
 }}
 
 document.querySelectorAll("button[data-chain]").forEach(btn => {{
