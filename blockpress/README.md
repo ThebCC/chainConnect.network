@@ -7,6 +7,8 @@ Zero-server static snapshot publisher for **chainConnect.network**, generating d
 - **Zero RPC / zero sockets during generation:** No daemon connection, no `server=1`, no `wallet.dat` access, and no IP retention.
 - **Opt-in mesh overlay:** `index.html` works completely offline; fetching `peers.json` and `health.json` from GitHub Raw only happens if clicked.
 
+Block hashes are Scrypt, as both chains use.
+
 ## Chain Profiles
 | Chain | Port | Wire Magic | Data File |
 | :--- | :--- | :--- | :--- |

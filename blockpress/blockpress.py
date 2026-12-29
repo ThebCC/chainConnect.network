@@ -41,8 +41,9 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def double_sha256_hex(data: bytes) -> str:
-    return hashlib.sha256(hashlib.sha256(data).digest()).digest()[::-1].hex()
+def block_hash_hex(header: bytes) -> str:
+    """Block hash of an 80-byte header. BCC and BCCX use Scrypt, not double SHA-256."""
+    return hashlib.scrypt(header, salt=header, n=1024, r=1, p=1, dklen=32)[::-1].hex()
 
 
 def compute_telemetry(blocks: List[Dict], now_ts: int) -> Dict:
@@ -128,7 +129,7 @@ def scan_blk_tail(
                 {
                     "offset": start_offset + idx,
                     "size_bytes": block_size,
-                    "hash": double_sha256_hex(header),
+                    "hash": block_hash_hex(header),
                     "prev_hash": prev_hash[::-1].hex(),
                     "merkle_root": merkle_root[::-1].hex(),
                     "version": version,
@@ -158,19 +159,19 @@ def scan_blk_tail(
 def render_html(snapshot: Dict) -> str:
     data_json = json.dumps(snapshot).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>BlockPress v1.2 — chainConnect.network Dual-Chain Explorer</title>
 <style>
-  :root {{
+  :root, [data-theme="dark"] {{
+    --bg: #000000; --card: #121212; --text: #eeeeee; --muted: #b0b0b0;
+    --accent: #ffa938; --border: #3a3a3a; --warn: #d29922; --row-hover: #1c1c1c;
+  }}
+  [data-theme="light"] {{
     --bg: #eef1f5; --card: #ffffff; --text: #161b22; --muted: #57606a;
     --accent: #b45309; --border: #d0d7de; --warn: #9a6700; --row-hover: #f6f8fa;
-  }}
-  [data-theme="dark"] {{
-    --bg: #0f1115; --card: #171a21; --text: #e6e8ec; --muted: #8b92a2;
-    --accent: #f59e0b; --border: #262b36; --warn: #d29922; --row-hover: #1e232d;
   }}
   body {{ margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--text); padding: 24px; }}
   .topbar {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }}
@@ -222,7 +223,7 @@ document.getElementById("meta").textContent =
 
 document.getElementById("toggleTheme").addEventListener("click", () => {{
   const cur = document.documentElement.getAttribute("data-theme");
-  document.documentElement.setAttribute("data-theme", cur === "dark" ? "" : "dark");
+  document.documentElement.setAttribute("data-theme", cur === "light" ? "dark" : "light");
 }});
 
 document.getElementById("exportJson").addEventListener("click", () => {{
@@ -301,7 +302,7 @@ function render() {{
 
     const rows = filtered.map((b, idx) => {{
       const anom = b.size_anomaly ? `<span class="badge warn">anomaly</span>` : `<span class="badge">normal</span>`;
-      const verifyCmd = `python -c "import hashlib; f=open('blk0001.dat','rb'); f.seek(${{b.offset}}+8); h=f.read(80); print(hashlib.sha256(hashlib.sha256(h).digest()).digest()[::-1].hex())"`;
+      const verifyCmd = `python -c "import hashlib; f=open('blk0001.dat','rb'); f.seek(${{b.offset}}+8); h=f.read(80); print(hashlib.scrypt(h,salt=h,n=1024,r=1,p=1,dklen=32)[::-1].hex())"`;
       return `
         <tr class="block-row" onclick="const d=document.getElementById('d-${{ticker}}-${{idx}}'); d.style.display=d.style.display==='block'?'none':'block';">
           <td>${{b.offset}}</td>

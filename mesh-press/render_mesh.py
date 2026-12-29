@@ -46,9 +46,9 @@ def render_html(bundle: Dict[str, Any]) -> str:
     --ok: #1a7f37; --warn: #9a6700; --row-hover: #f6f8fa;
   }}
   [data-theme="dark"] {{
-    --bg: #090a0d; --card: #111318; --text: #e6e8ec; --muted: #8b92a2;
-    --accent: #ffa938; --accent-x: #2dd4bf; --border: #262b36;
-    --ok: #3fb950; --warn: #d29922; --row-hover: #1a1e26;
+    --bg: #000000; --card: #121212; --text: #eeeeee; --muted: #b0b0b0;
+    --accent: #ffa938; --accent-x: #2dd4bf; --border: #3a3a3a;
+    --ok: #3fb950; --warn: #d29922; --row-hover: #1c1c1c;
   }}
   body {{ margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--text); padding: 24px; }}
   .topbar {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }}
