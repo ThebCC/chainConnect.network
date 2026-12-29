@@ -8,7 +8,7 @@
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
     "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
   },
-  "updated_at_utc": "2026-12-28T15:47:50Z",
+  "updated_at_utc": "2026-12-29T01:33:35Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -18,27 +18,26 @@
       "status": "ONLINE",
       "badge_label": "Online",
       "badge_color": "brightgreen",
-      "probed_count": 21,
-      "reachable_count": 3,
+      "probed_count": 10,
+      "reachable_count": 2,
       "relay_verified_count": 2,
-      "relay_best_height": 2430281,
-      "consensus_height": 2430281,
-      "best_height": 2430281,
-      "blocks_since_last_sweep": 25,
+      "relay_best_height": 2430365,
+      "consensus_height": 2430365,
+      "best_height": 2430365,
+      "blocks_since_last_sweep": 84,
       "height_distribution": {
-        "2430281": 3
+        "2430365": 2
       },
       "transport_breakdown": {
-        "ipv4_reachable": 3,
+        "ipv4_reachable": 2,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 3
+        "60013": 2
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2,
-        "Satoshi:1.0.0": 1
+        "Satoshi:1.1.0": 2
       },
       "public_opt_in_count": 0,
       "alerts": []
@@ -51,15 +50,15 @@
       "status": "DEGRADED",
       "badge_label": "Degraded",
       "badge_color": "yellow",
-      "probed_count": 6,
+      "probed_count": 7,
       "reachable_count": 1,
       "relay_verified_count": 2,
-      "relay_best_height": 656030,
-      "consensus_height": 656030,
-      "best_height": 656030,
-      "blocks_since_last_sweep": 1,
+      "relay_best_height": 656034,
+      "consensus_height": 656034,
+      "best_height": 656034,
+      "blocks_since_last_sweep": 4,
       "height_distribution": {
-        "656030": 1
+        "656034": 1
       },
       "transport_breakdown": {
         "ipv4_reachable": 1,
@@ -527,6 +526,25 @@
           "relay_verified_count": 2,
           "consensus_height": 656030,
           "blocks_delta": 1,
+          "alert_count": 0
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-29T01:33:35Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 2,
+          "relay_verified_count": 2,
+          "consensus_height": 2430365,
+          "blocks_delta": 84,
+          "alert_count": 0
+        },
+        "BCCX": {
+          "reachable_count": 1,
+          "relay_verified_count": 2,
+          "consensus_height": 656034,
+          "blocks_delta": 4,
           "alert_count": 0
         }
       }
