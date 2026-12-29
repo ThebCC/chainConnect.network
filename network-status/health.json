@@ -8,7 +8,7 @@
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
     "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
   },
-  "updated_at_utc": "2026-12-29T23:08:48Z",
+  "updated_at_utc": "2026-12-29T23:12:57Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -18,26 +18,27 @@
       "status": "ONLINE",
       "badge_label": "Online",
       "badge_color": "brightgreen",
-      "probed_count": 18,
-      "reachable_count": 2,
+      "probed_count": 21,
+      "reachable_count": 3,
       "relay_verified_count": 2,
-      "relay_best_height": 2430585,
-      "consensus_height": 2430585,
-      "best_height": 2430585,
-      "blocks_since_last_sweep": 86,
+      "relay_best_height": 2430586,
+      "consensus_height": 2430586,
+      "best_height": 2430586,
+      "blocks_since_last_sweep": 1,
       "height_distribution": {
-        "2430585": 2
+        "2430586": 3
       },
       "transport_breakdown": {
-        "ipv4_reachable": 2,
+        "ipv4_reachable": 3,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 3
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2
+        "Satoshi:1.1.0": 2,
+        "Satoshi:1.0.0": 1
       },
       "public_opt_in_count": 0,
       "alerts": []
@@ -50,7 +51,7 @@
       "status": "DEGRADED",
       "badge_label": "Degraded",
       "badge_color": "yellow",
-      "probed_count": 4,
+      "probed_count": 7,
       "reachable_count": 1,
       "relay_verified_count": 2,
       "relay_best_height": 656040,
@@ -578,6 +579,25 @@
           "relay_verified_count": 2,
           "consensus_height": 2430585,
           "blocks_delta": 86,
+          "alert_count": 0
+        },
+        "BCCX": {
+          "reachable_count": 1,
+          "relay_verified_count": 2,
+          "consensus_height": 656040,
+          "blocks_delta": 0,
+          "alert_count": 1
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-29T23:12:57Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 3,
+          "relay_verified_count": 2,
+          "consensus_height": 2430586,
+          "blocks_delta": 1,
           "alert_count": 0
         },
         "BCCX": {
