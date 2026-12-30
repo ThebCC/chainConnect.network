@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-30T13:48:13Z",
+  "generated_at_utc": "2026-12-30T23:22:08Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,12 +10,12 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 14,
+      "probed_count": 18,
       "reachable_count": 3,
-      "consensus_height": 2430725,
-      "best_height": 2430725,
+      "consensus_height": 2430801,
+      "best_height": 2430801,
       "height_distribution": {
-        "2430725": 3
+        "2430801": 3
       },
       "transport_breakdown": {
         "ipv4_reachable": 3,
