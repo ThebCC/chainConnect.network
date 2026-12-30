@@ -8,7 +8,7 @@
     "health_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/health.json",
     "connections_json": "https://raw.githubusercontent.com/ThebCC/chainConnect.network/master/network-status/connections.json"
   },
-  "updated_at_utc": "2026-12-30T05:23:18Z",
+  "updated_at_utc": "2026-12-30T13:48:13Z",
   "chains": {
     "BCC": {
       "name": "Original BitconnectCoin",
@@ -18,31 +18,32 @@
       "status": "ONLINE",
       "badge_label": "Online",
       "badge_color": "brightgreen",
-      "probed_count": 18,
-      "reachable_count": 2,
+      "probed_count": 14,
+      "reachable_count": 3,
       "relay_verified_count": 2,
-      "relay_best_height": 2430639,
-      "consensus_height": 2430639,
-      "best_height": 2430639,
-      "blocks_since_last_sweep": 45,
+      "relay_best_height": 2430725,
+      "consensus_height": 2430725,
+      "best_height": 2430725,
+      "blocks_since_last_sweep": 86,
       "height_distribution": {
-        "2430639": 2
+        "2430725": 3
       },
       "transport_breakdown": {
-        "ipv4_reachable": 2,
+        "ipv4_reachable": 3,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 3
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2
+        "Satoshi:1.1.0": 2,
+        "Satoshi:1.0.0": 1
       },
       "public_opt_in_count": 0,
       "alerts": [],
-      "last_block_time_utc": "2026-12-30T05:19:19Z",
-      "last_block_age_seconds": 239,
+      "last_block_time_utc": "2026-12-30T13:39:57Z",
+      "last_block_age_seconds": 496,
       "quiet_after_seconds": 6284,
       "stalled_after_seconds": 14643
     },
@@ -51,56 +52,35 @@
       "ticker": "BCCX",
       "port": 33089,
       "magic": "b8 08 72 09",
-      "status": "DEGRADED",
-      "badge_label": "Degraded",
-      "badge_color": "yellow",
-      "probed_count": 5,
-      "reachable_count": 1,
+      "status": "RELAY_ONLY",
+      "badge_label": "Relay%20Only",
+      "badge_color": "orange",
+      "probed_count": 3,
+      "reachable_count": 0,
       "relay_verified_count": 2,
-      "relay_best_height": 656040,
-      "consensus_height": 656040,
-      "best_height": 656040,
-      "blocks_since_last_sweep": 0,
-      "height_distribution": {
-        "656040": 1
-      },
+      "relay_best_height": 656041,
+      "consensus_height": 656041,
+      "best_height": 656041,
+      "blocks_since_last_sweep": 1,
+      "height_distribution": {},
       "transport_breakdown": {
-        "ipv4_reachable": 1,
+        "ipv4_reachable": 0,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {
-        "60013": 1
-      },
-      "client_versions": {
-        "Satoshi:1.0.0": 1
-      },
+      "protocol_versions": {},
+      "client_versions": {},
       "public_opt_in_count": 0,
-      "alerts": [],
-      "last_block_time_utc": "2026-12-29T13:25:08Z",
-      "last_block_age_seconds": 57490,
-      "quiet_after_seconds": 23418,
-      "stalled_after_seconds": 75831
+      "alerts": [
+        "CRAWLER_EMPTY_RELAY_OK: 0 clearnet crawler peers responded, but 2 relay probe(s) verified."
+      ],
+      "last_block_time_utc": "2026-12-30T13:21:25Z",
+      "last_block_age_seconds": 1608,
+      "quiet_after_seconds": 23490,
+      "stalled_after_seconds": 86177
     }
   },
   "history": [
-    {
-      "timestamp_utc": "2026-12-16T16:39:14Z",
-      "chains": {
-        "BCC": {
-          "reachable_count": 0,
-          "consensus_height": 0,
-          "blocks_delta": 0,
-          "alert_count": 1
-        },
-        "BCCX": {
-          "reachable_count": 0,
-          "consensus_height": 0,
-          "blocks_delta": 0,
-          "alert_count": 1
-        }
-      }
-    },
     {
       "timestamp_utc": "2026-12-16T23:43:56Z",
       "chains": {
@@ -621,6 +601,25 @@
           "consensus_height": 656040,
           "blocks_delta": 0,
           "alert_count": 0
+        }
+      }
+    },
+    {
+      "timestamp_utc": "2026-12-30T13:48:13Z",
+      "chains": {
+        "BCC": {
+          "reachable_count": 3,
+          "relay_verified_count": 2,
+          "consensus_height": 2430725,
+          "blocks_delta": 86,
+          "alert_count": 0
+        },
+        "BCCX": {
+          "reachable_count": 0,
+          "relay_verified_count": 2,
+          "consensus_height": 656041,
+          "blocks_delta": 1,
+          "alert_count": 1
         }
       }
     }

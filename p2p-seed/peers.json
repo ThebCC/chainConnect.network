@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-30T05:23:18Z",
+  "generated_at_utc": "2026-12-30T13:48:13Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,23 +10,24 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 18,
-      "reachable_count": 2,
-      "consensus_height": 2430639,
-      "best_height": 2430639,
+      "probed_count": 14,
+      "reachable_count": 3,
+      "consensus_height": 2430725,
+      "best_height": 2430725,
       "height_distribution": {
-        "2430639": 2
+        "2430725": 3
       },
       "transport_breakdown": {
-        "ipv4_reachable": 2,
+        "ipv4_reachable": 3,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 3
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2
+        "Satoshi:1.1.0": 2,
+        "Satoshi:1.0.0": 1
       },
       "public_opt_in_peers": [],
       "stage_summary": {
@@ -50,24 +51,18 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 5,
-      "reachable_count": 1,
-      "consensus_height": 656040,
-      "best_height": 656040,
-      "height_distribution": {
-        "656040": 1
-      },
+      "probed_count": 3,
+      "reachable_count": 0,
+      "consensus_height": 0,
+      "best_height": 0,
+      "height_distribution": {},
       "transport_breakdown": {
-        "ipv4_reachable": 1,
+        "ipv4_reachable": 0,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {
-        "60013": 1
-      },
-      "client_versions": {
-        "Satoshi:1.0.0": 1
-      },
+      "protocol_versions": {},
+      "client_versions": {},
       "public_opt_in_peers": [],
       "stage_summary": {
         "dns_ok": 2,
