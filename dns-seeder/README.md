@@ -6,7 +6,7 @@
 
 ## How It Works
 
-* **Backed by Live Crawler Data:** Reads verified online clearnet IPv4/IPv6 nodes directly from [`../p2p-seed/nodes.json`](../p2p-seed/nodes.json) (ignoring `.onion` and private/loopback addresses).
+* **Backed by Live Crawler Data:** Reads opt-in clearnet IPv4/IPv6 nodes from [`../p2p-seed/peers.json`](../p2p-seed/peers.json) (ignoring `.onion` and private/loopback addresses).
 * **Subdomain Routing:**
   * `seed.chainconnect.network` — Returns verified online nodes across the mesh.
   * `bcc.seed.chainconnect.network` — Filters for Original BitconnectCoin (`BCC`, port `9239`) peers.

@@ -34,8 +34,17 @@ def _is_wallet_locked(data_dir: Path) -> bool:
     if not lock_file.exists():
         return False
     try:
-        with lock_file.open("a"):
-            return False
+        with lock_file.open("rb") as handle:  # read-only: nothing is created or changed
+            if os.name == "nt":
+                import msvcrt
+
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.lockf(handle.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+        return False
     except OSError:
         return True
 

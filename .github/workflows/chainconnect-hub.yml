@@ -119,6 +119,12 @@ jobs:
               print("Updated p2p-seed/SHA256SUMS")
           PY
 
+      # ── 2a. P2P Header Explorer (before status, which reads the block times) ────────────────────────────────────────────
+      - name: Fetch P2P headers and render static explorer
+        run: |
+          python block-explorer/fetch_headers.py
+          python block-explorer/render_explorer.py
+
       # ── 2. Status & Connection Report ─────────────────────────────────────
       - name: Probe BCC and BCCX via chainconnect_sdk
         run: |
@@ -302,12 +308,6 @@ jobs:
                   print(f"Discord webhook status: {resp.status}")
           PY
 
-      # ── 3. P2P Header Explorer ────────────────────────────────────────────
-      - name: Fetch P2P headers and render static explorer
-        run: |
-          python block-explorer/fetch_headers.py
-          python block-explorer/render_explorer.py
-
       # ── 4. MeshPress Dashboard & README Sync ──────────────────────────────
       - name: Build mesh-press/dist from public JSON telemetry
         run: python mesh-press/render_mesh.py
@@ -481,6 +481,7 @@ jobs:
 
           (
             cd _site/feeds
+            rm -f checksums.json  # rewritten below
             sha256sum * > SHA256SUMS.txt
           )
 
@@ -537,6 +538,7 @@ jobs:
             th, td {{ text-align:left; padding:10px 12px; border-bottom:1px solid #3a3a3a; }}
             th {{ color:#b0b0b0; }}
             .hash {{ color:#2dd4bf; word-break:break-all; font-size:11px; }}
+            @media (max-width:600px) {{ table {{ display:block; overflow-x:auto; }} h1 {{ overflow-wrap:anywhere; }} }}
           </style>
           </head>
           <body><div class="wrap">
@@ -593,7 +595,8 @@ jobs:
             .wrap {{ max-width:960px; margin:0 auto; }}
             a {{ color:#ffa938; text-decoration:none; }} a:hover {{ text-decoration:underline; }}
             .meta {{ color:#b0b0b0; font-size:12px; margin:6px 0 14px; }}
-            .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:16px; }}
+            .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:16px; }}
+            @media (max-width:600px) {{ table {{ display:block; overflow-x:auto; }} h1 {{ overflow-wrap:anywhere; }} }}
             .card {{ background:#121212; border:1px solid #3a3a3a; border-radius:10px; padding:16px; }}
             .badge {{ font-size:10px; padding:2px 7px; border-radius:999px; border:1px solid #3a3a3a; color:#eeeeee; }}
             table {{ width:100%; border-collapse:collapse; font-size:12px; }}
@@ -694,6 +697,21 @@ jobs:
           </body>
           </html>
           HTML
+
+      # Preview page and machine-readable feeds. Signing runs only if the key secret exists.
+      - name: Build Deck, status.json and llms.txt
+        env:
+          SIGNING_KEY: ${{ secrets.CHAINCONNECT_SIGNING_KEY }}
+        run: |
+          python scripts/build_deck.py --site _site
+          if [ -n "$SIGNING_KEY" ]; then
+            keyfile="$(mktemp)"
+            printf '%s\n' "$SIGNING_KEY" > "$keyfile"
+            chmod 600 "$keyfile"
+            ssh-keygen -Y sign -n chainconnect -f "$keyfile" _site/status.json
+            ssh-keygen -y -f "$keyfile" | sed 's/^/chainconnect.network /' > _site/allowed_signers
+            rm -f "$keyfile"
+          fi
 
       - uses: actions/upload-pages-artifact@v3
         with:

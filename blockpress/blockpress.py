@@ -46,6 +46,22 @@ def block_hash_hex(header: bytes) -> str:
     return hashlib.scrypt(header, salt=header, n=1024, r=1, p=1, dklen=32)[::-1].hex()
 
 
+def mark_orphans(blocks: List[Dict]) -> None:
+    """Flag blocks that are not on the longest chain found among these blocks."""
+    parent = {b["hash"]: b["prev_hash"] for b in blocks}
+
+    def path(tip: str) -> List[str]:
+        out = []
+        while tip in parent:
+            out.append(tip)
+            tip = parent[tip]
+        return out
+
+    main_chain = set(max((path(h) for h in parent), key=len, default=[]))
+    for block in blocks:
+        block["orphan"] = block["hash"] not in main_chain
+
+
 def compute_telemetry(blocks: List[Dict], now_ts: int) -> Dict:
     if not blocks:
         return {
@@ -129,7 +145,7 @@ def scan_blk_tail(
                 {
                     "offset": start_offset + idx,
                     "size_bytes": block_size,
-                    "hash": block_hash_hex(header),
+                    "header": header,
                     "prev_hash": prev_hash[::-1].hex(),
                     "merkle_root": merkle_root[::-1].hex(),
                     "version": version,
@@ -143,7 +159,12 @@ def scan_blk_tail(
             pos = idx + 1
 
     telemetry = compute_telemetry(blocks, now_ts)
-    recent = blocks[-max_blocks:][::-1]
+    # Scrypt is slow, so only the newest blocks are hashed (plus a margin to find the tip).
+    newest = blocks[-(max_blocks + 50):]
+    for block in newest:
+        block["hash"] = block_hash_hex(block.pop("header"))
+    mark_orphans(newest)
+    recent = newest[-max_blocks:][::-1]
 
     return {
         "available": True,
@@ -179,7 +200,7 @@ def render_html(snapshot: Dict) -> str:
   input, button {{ font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); }}
   button {{ cursor: pointer; }}
   .meta {{ color: var(--muted); font-size: 12px; margin-bottom: 14px; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px; }}
   .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }}
   .kpis {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }}
   .kpi {{ border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 11px; }}
@@ -195,6 +216,7 @@ def render_html(snapshot: Dict) -> str:
   .detail {{ font-size: 11px; background: var(--row-hover); padding: 8px; border-radius: 6px; margin-top: 6px; display: none; }}
   .overlay-box {{ margin-bottom: 16px; border: 1px dashed var(--border); border-radius: 8px; padding: 12px; font-size: 12px; }}
   svg {{ width: 100%; height: 56px; display: block; margin-top: 8px; }}
+  @media (max-width:600px) {{ table {{ display:block; overflow-x:auto; }} h1 {{ overflow-wrap:anywhere; }} }}
 </style>
 </head>
 <body>
@@ -301,7 +323,7 @@ function render() {{
     }});
 
     const rows = filtered.map((b, idx) => {{
-      const anom = b.size_anomaly ? `<span class="badge warn">anomaly</span>` : `<span class="badge">normal</span>`;
+      const anom = b.orphan ? `<span class="badge warn">orphan</span>` : b.size_anomaly ? `<span class="badge warn">anomaly</span>` : `<span class="badge">normal</span>`;
       const verifyCmd = `python -c "import hashlib; f=open('blk0001.dat','rb'); f.seek(${{b.offset}}+8); h=f.read(80); print(hashlib.scrypt(h,salt=h,n=1024,r=1,p=1,dklen=32)[::-1].hex())"`;
       return `
         <tr class="block-row" onclick="const d=document.getElementById('d-${{ticker}}-${{idx}}'); d.style.display=d.style.display==='block'?'none':'block';">

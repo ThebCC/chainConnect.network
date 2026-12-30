@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 chainConnect.network — Lightweight Zero-Dependency DNS Seeder
-Reads verified clearnet peers from ../p2p-seed/nodes.json and answers DNS A / AAAA queries
+Reads opt-in clearnet peers from ../p2p-seed/peers.json and answers DNS A / AAAA queries
 for BitconnectCoin (BCC) and BitconnectX (BCCX) seed subdomains.
 """
 
@@ -16,7 +16,7 @@ import struct
 import time
 from pathlib import Path
 
-DEFAULT_NODES_JSON = Path(__file__).resolve().parent.parent / "p2p-seed" / "nodes.json"
+DEFAULT_NODES_JSON = Path(__file__).resolve().parent.parent / "p2p-seed" / "peers.json"
 DEFAULT_TTL = 60
 MAX_ANSWERS = 8
 
@@ -41,8 +41,16 @@ def _parse_qname(packet: bytes, offset: int = 12) -> tuple[str, int]:
     return ".".join(labels), pos
 
 
+def _host_of(address: str) -> str:
+    """Host part of "1.2.3.4:9239", "[2001:db8::1]:9239" or a bare address."""
+    address = address.strip()
+    if address.startswith("["):
+        return address[1:].split("]")[0]
+    return address.split(":")[0] if address.count(":") == 1 else address
+
+
 def _load_clearnet_ips(nodes_path: Path, chain_filter: str | None = None) -> tuple[list[str], list[str]]:
-    """Return (ipv4_list, ipv6_list) of verified online clearnet nodes from nodes.json."""
+    """Return (ipv4_list, ipv6_list) of opt-in clearnet nodes in peers.json."""
     if not nodes_path.exists():
         return [], []
     try:
@@ -51,7 +59,11 @@ def _load_clearnet_ips(nodes_path: Path, chain_filter: str | None = None) -> tup
         return [], []
 
     entries: list[dict] = []
-    if isinstance(raw, dict):
+    if isinstance(raw, dict) and isinstance(raw.get("chains"), dict):
+        for ticker, data in raw["chains"].items():
+            if chain_filter is None or ticker.lower() == chain_filter.lower():
+                entries.extend({"ip": _host_of(str(p))} for p in data.get("public_opt_in_peers", []))
+    elif isinstance(raw, dict):
         if chain_filter and chain_filter in raw and isinstance(raw[chain_filter], list):
             entries.extend(raw[chain_filter])
         elif "nodes" in raw and isinstance(raw["nodes"], list):
@@ -73,10 +85,7 @@ def _load_clearnet_ips(nodes_path: Path, chain_filter: str | None = None) -> tup
             online = True
         elif isinstance(item, dict):
             raw_addr = str(item.get("ip") or item.get("host") or item.get("address") or "").strip()
-            if ":" in raw_addr and not raw_addr.startswith("["):
-                host = raw_addr.split(":")[0]
-            else:
-                host = raw_addr.strip("[]")
+            host = _host_of(raw_addr)
             chain = str(item.get("chain") or item.get("coin") or item.get("network") or "").lower()
             online = bool(item.get("online", item.get("reachable", True)))
         else:
@@ -179,7 +188,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="chainConnect.network UDP DNS Seeder")
     parser.add_argument("--host", default="0.0.0.0", help="Bind IP address (default: 0.0.0.0)")
     parser.add_argument("--port", type=int, default=5353, help="Bind UDP port (default: 5353; use 53 for production)")
-    parser.add_argument("--nodes", type=Path, default=DEFAULT_NODES_JSON, help="Path to p2p-seed/nodes.json")
+    parser.add_argument("--nodes", type=Path, default=DEFAULT_NODES_JSON, help="Path to p2p-seed/peers.json")
     parser.add_argument("--ttl", type=int, default=DEFAULT_TTL, help="DNS answer TTL in seconds (default: 60)")
     args = parser.parse_args()
     run_seeder(args.host, args.port, args.nodes, args.ttl)

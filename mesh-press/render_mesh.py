@@ -55,7 +55,7 @@ def render_html(bundle: Dict[str, Any]) -> str:
   .controls {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
   button {{ font: inherit; font-size: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }}
   .meta {{ color: var(--muted); font-size: 12px; margin-bottom: 16px; }}
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }}
   .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }}
   .kpis {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }}
   .kpi {{ border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 11px; }}
@@ -68,6 +68,7 @@ def render_html(bundle: Dict[str, Any]) -> str:
   table {{ width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 10px; }}
   th, td {{ text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }}
   th {{ color: var(--muted); font-weight: 600; }}
+  @media (max-width:600px) {{ table {{ display:block; overflow-x:auto; }} h1 {{ overflow-wrap:anywhere; }} }}
 </style>
 </head>
 <body data-theme="dark">

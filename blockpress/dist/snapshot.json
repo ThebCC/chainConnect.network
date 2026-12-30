@@ -40,7 +40,8 @@
           "timestamp": 1798396739,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329968018,
@@ -52,7 +53,8 @@
           "timestamp": 1798396629,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329967566,
@@ -64,7 +66,8 @@
           "timestamp": 1798394598,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329967114,
@@ -76,7 +79,8 @@
           "timestamp": 1798396629,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329966661,
@@ -88,7 +92,8 @@
           "timestamp": 1798394598,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329966208,
@@ -100,7 +105,8 @@
           "timestamp": 1798393868,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329965754,
@@ -112,7 +118,8 @@
           "timestamp": 1798393661,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329965301,
@@ -124,7 +131,8 @@
           "timestamp": 1798390873,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329964892,
@@ -136,7 +144,8 @@
           "timestamp": 1798390607,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329964484,
@@ -148,7 +157,8 @@
           "timestamp": 1798389184,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329964074,
@@ -160,7 +170,8 @@
           "timestamp": 1798388915,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329963666,
@@ -172,7 +183,8 @@
           "timestamp": 1798388179,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329963214,
@@ -184,7 +196,8 @@
           "timestamp": 1798387520,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329962761,
@@ -196,7 +209,8 @@
           "timestamp": 1798387111,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329962351,
@@ -208,7 +222,8 @@
           "timestamp": 1798385520,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329961898,
@@ -220,7 +235,8 @@
           "timestamp": 1798385107,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329961445,
@@ -232,7 +248,8 @@
           "timestamp": 1798384833,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329960993,
@@ -244,7 +261,8 @@
           "timestamp": 1798384447,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329960540,
@@ -256,7 +274,8 @@
           "timestamp": 1798383216,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329960132,
@@ -268,7 +287,8 @@
           "timestamp": 1798382788,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329959723,
@@ -280,7 +300,8 @@
           "timestamp": 1798382788,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329959314,
@@ -292,7 +313,8 @@
           "timestamp": 1798381787,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329958860,
@@ -304,7 +326,8 @@
           "timestamp": 1798381337,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329958451,
@@ -316,7 +339,8 @@
           "timestamp": 1798379880,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329957999,
@@ -328,7 +352,8 @@
           "timestamp": 1798378645,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329957589,
@@ -340,7 +365,8 @@
           "timestamp": 1798378392,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329957135,
@@ -352,7 +378,8 @@
           "timestamp": 1798376753,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329956683,
@@ -364,7 +391,8 @@
           "timestamp": 1798375331,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329956273,
@@ -376,7 +404,8 @@
           "timestamp": 1798374656,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329955864,
@@ -388,7 +417,8 @@
           "timestamp": 1798374274,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329955411,
@@ -400,7 +430,8 @@
           "timestamp": 1798374080,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329955002,
@@ -412,7 +443,8 @@
           "timestamp": 1798370409,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329954549,
@@ -424,7 +456,8 @@
           "timestamp": 1798366109,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329954140,
@@ -436,7 +469,8 @@
           "timestamp": 1798363475,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329953731,
@@ -448,7 +482,8 @@
           "timestamp": 1798362579,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329953278,
@@ -460,7 +495,8 @@
           "timestamp": 1798361914,
           "bits": "0x1e0f7776",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329952868,
@@ -472,7 +508,8 @@
           "timestamp": 1798359956,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329952415,
@@ -484,7 +521,8 @@
           "timestamp": 1798359854,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329952006,
@@ -496,7 +534,8 @@
           "timestamp": 1798358748,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329951596,
@@ -508,7 +547,8 @@
           "timestamp": 1798357729,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329951143,
@@ -520,7 +560,8 @@
           "timestamp": 1798356653,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329950735,
@@ -532,7 +573,8 @@
           "timestamp": 1798355186,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329950282,
@@ -544,7 +586,8 @@
           "timestamp": 1798354765,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329949872,
@@ -556,7 +599,8 @@
           "timestamp": 1798352014,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329949418,
@@ -568,7 +612,8 @@
           "timestamp": 1798351279,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329948965,
@@ -580,7 +625,8 @@
           "timestamp": 1798351110,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329948513,
@@ -592,7 +638,8 @@
           "timestamp": 1798346557,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329948061,
@@ -604,7 +651,8 @@
           "timestamp": 1798336735,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329947653,
@@ -616,7 +664,8 @@
           "timestamp": 1798332673,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329947200,
@@ -628,7 +677,8 @@
           "timestamp": 1798331648,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329946747,
@@ -640,7 +690,8 @@
           "timestamp": 1798330522,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329946295,
@@ -652,7 +703,8 @@
           "timestamp": 1798330329,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329945382,
@@ -664,7 +716,8 @@
           "timestamp": 1798328668,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329944973,
@@ -676,7 +729,8 @@
           "timestamp": 1798324478,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329944520,
@@ -688,7 +742,8 @@
           "timestamp": 1798324084,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329944112,
@@ -700,7 +755,8 @@
           "timestamp": 1798319846,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329943703,
@@ -712,7 +768,8 @@
           "timestamp": 1798316586,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329943295,
@@ -724,7 +781,8 @@
           "timestamp": 1798314137,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329942886,
@@ -736,7 +794,8 @@
           "timestamp": 1798313262,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329942478,
@@ -748,7 +807,8 @@
           "timestamp": 1798312117,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329942069,
@@ -760,7 +820,8 @@
           "timestamp": 1798305382,
           "bits": "0x1e0e6dfb",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329941659,
@@ -772,7 +833,8 @@
           "timestamp": 1798299301,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329941250,
@@ -784,7 +846,8 @@
           "timestamp": 1798299234,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329940796,
@@ -796,7 +859,8 @@
           "timestamp": 1798294599,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329940387,
@@ -808,7 +872,8 @@
           "timestamp": 1798288358,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329939978,
@@ -820,7 +885,8 @@
           "timestamp": 1798288358,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329939569,
@@ -832,7 +898,8 @@
           "timestamp": 1798284968,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329939160,
@@ -844,7 +911,8 @@
           "timestamp": 1798283300,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329938706,
@@ -856,7 +924,8 @@
           "timestamp": 1798276703,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329938297,
@@ -868,7 +937,8 @@
           "timestamp": 1798274881,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329937889,
@@ -880,7 +950,8 @@
           "timestamp": 1798273302,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329937479,
@@ -892,7 +963,8 @@
           "timestamp": 1798282708,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329937071,
@@ -904,7 +976,8 @@
           "timestamp": 1798281047,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329936662,
@@ -916,7 +989,8 @@
           "timestamp": 1798276315,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329936253,
@@ -928,7 +1002,8 @@
           "timestamp": 1798271844,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329935845,
@@ -940,7 +1015,8 @@
           "timestamp": 1798269597,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329935435,
@@ -952,7 +1028,8 @@
           "timestamp": 1798257624,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329934993,
@@ -964,7 +1041,8 @@
           "timestamp": 1798255339,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329934551,
@@ -976,7 +1054,8 @@
           "timestamp": 1798245677,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329933878,
@@ -988,7 +1067,8 @@
           "timestamp": 1798231034,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329933205,
@@ -1000,7 +1080,8 @@
           "timestamp": 1798231034,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329932796,
@@ -1012,7 +1093,8 @@
           "timestamp": 1798230120,
           "bits": "0x1e0d01e4",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329932388,
@@ -1024,7 +1106,8 @@
           "timestamp": 1798218465,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329931979,
@@ -1036,7 +1119,8 @@
           "timestamp": 1798218446,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329931569,
@@ -1048,7 +1132,8 @@
           "timestamp": 1798223003,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329931159,
@@ -1060,7 +1145,8 @@
           "timestamp": 1798214091,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329930751,
@@ -1072,7 +1158,8 @@
           "timestamp": 1798211395,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329930342,
@@ -1084,7 +1171,8 @@
           "timestamp": 1798202499,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329929933,
@@ -1096,7 +1184,8 @@
           "timestamp": 1798196542,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329929525,
@@ -1108,7 +1197,8 @@
           "timestamp": 1798196370,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329929116,
@@ -1120,7 +1210,8 @@
           "timestamp": 1798192510,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329928706,
@@ -1132,7 +1223,8 @@
           "timestamp": 1798192293,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329928297,
@@ -1144,7 +1236,8 @@
           "timestamp": 1798190770,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329927889,
@@ -1156,7 +1249,8 @@
           "timestamp": 1798188724,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329927479,
@@ -1168,7 +1262,8 @@
           "timestamp": 1798188658,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329927071,
@@ -1180,7 +1275,8 @@
           "timestamp": 1798188096,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329926661,
@@ -1192,7 +1288,8 @@
           "timestamp": 1798187175,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329926253,
@@ -1204,7 +1301,8 @@
           "timestamp": 1798187115,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329925845,
@@ -1216,7 +1314,8 @@
           "timestamp": 1798186895,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": true
         },
         {
           "offset": 1329925436,
@@ -1228,7 +1327,8 @@
           "timestamp": 1798186536,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329925027,
@@ -1240,7 +1340,8 @@
           "timestamp": 1798186055,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329924618,
@@ -1252,7 +1353,8 @@
           "timestamp": 1798183381,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329924208,
@@ -1264,7 +1366,8 @@
           "timestamp": 1798182904,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329923799,
@@ -1276,7 +1379,8 @@
           "timestamp": 1798172192,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329923391,
@@ -1288,7 +1392,8 @@
           "timestamp": 1798169349,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329922982,
@@ -1300,7 +1405,8 @@
           "timestamp": 1798166992,
           "bits": "0x1e02d8af",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329922573,
@@ -1312,7 +1418,8 @@
           "timestamp": 1798159987,
           "bits": "0x1e02da0a",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329922164,
@@ -1324,7 +1431,8 @@
           "timestamp": 1798159868,
           "bits": "0x1e02bc38",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329921754,
@@ -1336,7 +1444,8 @@
           "timestamp": 1798159725,
           "bits": "0x1e01acb5",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329921346,
@@ -1348,7 +1457,8 @@
           "timestamp": 1798159263,
           "bits": "0x1e01afe9",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329920937,
@@ -1360,7 +1470,8 @@
           "timestamp": 1798159147,
           "bits": "0x1e01327b",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329920528,
@@ -1372,7 +1483,8 @@
           "timestamp": 1798158806,
           "bits": "0x1e012ce9",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329920118,
@@ -1384,7 +1496,8 @@
           "timestamp": 1798158676,
           "bits": "0x1e016ecd",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329919710,
@@ -1396,7 +1509,8 @@
           "timestamp": 1798158653,
           "bits": "0x1e017a01",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329919300,
@@ -1408,7 +1522,8 @@
           "timestamp": 1798158549,
           "bits": "0x1e01e4db",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329918890,
@@ -1420,7 +1535,8 @@
           "timestamp": 1798158548,
           "bits": "0x1e022735",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329918481,
@@ -1432,7 +1548,8 @@
           "timestamp": 1798158493,
           "bits": "0x1e020777",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329918073,
@@ -1444,7 +1561,8 @@
           "timestamp": 1798158340,
           "bits": "0x1e02058d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329917664,
@@ -1456,7 +1574,8 @@
           "timestamp": 1798158218,
           "bits": "0x1e029645",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 1329917254,
@@ -1468,7 +1587,8 @@
           "timestamp": 1798158216,
           "bits": "0x1e025f2d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         }
       ],
       "name": "BitconnectCoin",
@@ -1511,7 +1631,8 @@
           "timestamp": 1798372852,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384559824,
@@ -1523,7 +1644,8 @@
           "timestamp": 1798362927,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384559371,
@@ -1535,7 +1657,8 @@
           "timestamp": 1798361690,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384558918,
@@ -1547,7 +1670,8 @@
           "timestamp": 1798355884,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384558466,
@@ -1559,7 +1683,8 @@
           "timestamp": 1798344740,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384558013,
@@ -1571,7 +1696,8 @@
           "timestamp": 1798338066,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384557559,
@@ -1583,7 +1709,8 @@
           "timestamp": 1798322737,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384557107,
@@ -1595,7 +1722,8 @@
           "timestamp": 1798314090,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384556653,
@@ -1607,7 +1735,8 @@
           "timestamp": 1798311437,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384536370,
@@ -1619,7 +1748,8 @@
           "timestamp": 1798307262,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": true
+          "size_anomaly": true,
+          "orphan": false
         },
         {
           "offset": 384535916,
@@ -1631,7 +1761,8 @@
           "timestamp": 1798296236,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384535462,
@@ -1643,7 +1774,8 @@
           "timestamp": 1798296113,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384535008,
@@ -1655,7 +1787,8 @@
           "timestamp": 1798291438,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384534555,
@@ -1667,7 +1800,8 @@
           "timestamp": 1798285987,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384534101,
@@ -1679,7 +1813,8 @@
           "timestamp": 1798282615,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384533648,
@@ -1691,7 +1826,8 @@
           "timestamp": 1798281021,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384533195,
@@ -1703,7 +1839,8 @@
           "timestamp": 1798277644,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384532743,
@@ -1715,7 +1852,8 @@
           "timestamp": 1798274654,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384532291,
@@ -1727,7 +1865,8 @@
           "timestamp": 1798269443,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384531838,
@@ -1739,7 +1878,8 @@
           "timestamp": 1798268284,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384531386,
@@ -1751,7 +1891,8 @@
           "timestamp": 1798267113,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384530933,
@@ -1763,7 +1904,8 @@
           "timestamp": 1798265485,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384530480,
@@ -1775,7 +1917,8 @@
           "timestamp": 1798255289,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384530027,
@@ -1787,7 +1930,8 @@
           "timestamp": 1798253642,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384529575,
@@ -1799,7 +1943,8 @@
           "timestamp": 1798251840,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384529123,
@@ -1811,7 +1956,8 @@
           "timestamp": 1798245786,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384528670,
@@ -1823,7 +1969,8 @@
           "timestamp": 1798238474,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384528217,
@@ -1835,7 +1982,8 @@
           "timestamp": 1798221651,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384527763,
@@ -1847,7 +1995,8 @@
           "timestamp": 1798219501,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384527310,
@@ -1859,7 +2008,8 @@
           "timestamp": 1798214945,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384526857,
@@ -1871,7 +2021,8 @@
           "timestamp": 1798206553,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384526405,
@@ -1883,7 +2034,8 @@
           "timestamp": 1798204128,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384525953,
@@ -1895,7 +2047,8 @@
           "timestamp": 1798203927,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384525500,
@@ -1907,7 +2060,8 @@
           "timestamp": 1798197476,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384525047,
@@ -1919,7 +2073,8 @@
           "timestamp": 1798186328,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384524594,
@@ -1931,7 +2086,8 @@
           "timestamp": 1798185081,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384524140,
@@ -1943,7 +2099,8 @@
           "timestamp": 1798181784,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384523686,
@@ -1955,7 +2112,8 @@
           "timestamp": 1798169396,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384523233,
@@ -1967,7 +2125,8 @@
           "timestamp": 1798164867,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384522779,
@@ -1979,7 +2138,8 @@
           "timestamp": 1798150569,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384521337,
@@ -1991,7 +2151,8 @@
           "timestamp": 1798149180,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384520885,
@@ -2003,7 +2164,8 @@
           "timestamp": 1798128443,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384520431,
@@ -2015,7 +2177,8 @@
           "timestamp": 1798125381,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384519979,
@@ -2027,7 +2190,8 @@
           "timestamp": 1798123880,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384519527,
@@ -2039,7 +2203,8 @@
           "timestamp": 1798120086,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384519075,
@@ -2051,7 +2216,8 @@
           "timestamp": 1798112951,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384518623,
@@ -2063,7 +2229,8 @@
           "timestamp": 1798102566,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384518170,
@@ -2075,7 +2242,8 @@
           "timestamp": 1798100483,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384517682,
@@ -2087,7 +2255,8 @@
           "timestamp": 1798099596,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384517230,
@@ -2099,7 +2268,8 @@
           "timestamp": 1798096890,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384516778,
@@ -2111,7 +2281,8 @@
           "timestamp": 1798095182,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384516325,
@@ -2123,7 +2294,8 @@
           "timestamp": 1798094560,
           "bits": "0x1e0fdbd6",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384515873,
@@ -2135,7 +2307,8 @@
           "timestamp": 1798076601,
           "bits": "0x1e0ba6bd",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384515421,
@@ -2147,7 +2320,8 @@
           "timestamp": 1798076286,
           "bits": "0x1e0c8887",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384514968,
@@ -2159,7 +2333,8 @@
           "timestamp": 1798076204,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384514516,
@@ -2171,7 +2346,8 @@
           "timestamp": 1798076201,
           "bits": "0x1e0bc7ce",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384514064,
@@ -2183,7 +2359,8 @@
           "timestamp": 1798075764,
           "bits": "0x1e0e12f5",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384513612,
@@ -2195,7 +2372,8 @@
           "timestamp": 1798075732,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384513158,
@@ -2207,7 +2385,8 @@
           "timestamp": 1798075677,
           "bits": "0x1e0e29b7",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384512704,
@@ -2219,7 +2398,8 @@
           "timestamp": 1798075060,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384512251,
@@ -2231,7 +2411,8 @@
           "timestamp": 1798075002,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384511797,
@@ -2243,7 +2424,8 @@
           "timestamp": 1798074745,
           "bits": "0x1e0d4628",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384511343,
@@ -2255,7 +2437,8 @@
           "timestamp": 1798073267,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384510890,
@@ -2267,7 +2450,8 @@
           "timestamp": 1798073239,
           "bits": "0x1e0f6fe0",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384510436,
@@ -2279,7 +2463,8 @@
           "timestamp": 1798073027,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384509982,
@@ -2291,7 +2476,8 @@
           "timestamp": 1798072926,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384509530,
@@ -2303,7 +2489,8 @@
           "timestamp": 1798072786,
           "bits": "0x1e0aaa05",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384509077,
@@ -2315,7 +2502,8 @@
           "timestamp": 1798072348,
           "bits": "0x1e0c1297",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384508625,
@@ -2327,7 +2515,8 @@
           "timestamp": 1798072291,
           "bits": "0x1e0cf5ee",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384508171,
@@ -2339,7 +2528,8 @@
           "timestamp": 1798072208,
           "bits": "0x1e0be1e8",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384507718,
@@ -2351,7 +2541,8 @@
           "timestamp": 1798072039,
           "bits": "0x1e0be1e8",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384507265,
@@ -2363,7 +2554,8 @@
           "timestamp": 1798072053,
           "bits": "0x1e0d73ab",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384506813,
@@ -2375,7 +2567,8 @@
           "timestamp": 1798071996,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384506360,
@@ -2387,7 +2580,8 @@
           "timestamp": 1798071962,
           "bits": "0x1e0f21a2",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384505908,
@@ -2399,7 +2593,8 @@
           "timestamp": 1798071730,
           "bits": "0x1e0efe19",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384505454,
@@ -2411,7 +2606,8 @@
           "timestamp": 1798071605,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384505000,
@@ -2423,7 +2619,8 @@
           "timestamp": 1798071519,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384504547,
@@ -2435,7 +2632,8 @@
           "timestamp": 1798071228,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384504094,
@@ -2447,7 +2645,8 @@
           "timestamp": 1798071052,
           "bits": "0x1e0eeaec",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384503642,
@@ -2459,7 +2658,8 @@
           "timestamp": 1798070838,
           "bits": "0x1e0ce38d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384503188,
@@ -2471,7 +2671,8 @@
           "timestamp": 1798070633,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384502734,
@@ -2483,7 +2684,8 @@
           "timestamp": 1798070618,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384502282,
@@ -2495,7 +2697,8 @@
           "timestamp": 1798070318,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384501830,
@@ -2507,7 +2710,8 @@
           "timestamp": 1798070330,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384501377,
@@ -2519,7 +2723,8 @@
           "timestamp": 1798070053,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384500923,
@@ -2531,7 +2736,8 @@
           "timestamp": 1798069679,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384500471,
@@ -2543,7 +2749,8 @@
           "timestamp": 1798069387,
           "bits": "0x1e0e4c33",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384500018,
@@ -2555,7 +2762,8 @@
           "timestamp": 1798069135,
           "bits": "0x1e0b6334",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384499565,
@@ -2567,7 +2775,8 @@
           "timestamp": 1798068877,
           "bits": "0x1e0bbc38",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384499112,
@@ -2579,7 +2788,8 @@
           "timestamp": 1798068773,
           "bits": "0x1e0be3ad",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384498658,
@@ -2591,7 +2801,8 @@
           "timestamp": 1798068660,
           "bits": "0x1e0db7ef",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384498204,
@@ -2603,7 +2814,8 @@
           "timestamp": 1798068612,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384497751,
@@ -2615,7 +2827,8 @@
           "timestamp": 1798068569,
           "bits": "0x1e0f4ec4",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384497299,
@@ -2627,7 +2840,8 @@
           "timestamp": 1798068301,
           "bits": "0x1e0b5ec7",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384496846,
@@ -2639,7 +2853,8 @@
           "timestamp": 1798067994,
           "bits": "0x1e0db487",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384496392,
@@ -2651,7 +2866,8 @@
           "timestamp": 1798067966,
           "bits": "0x1e0d6842",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384495940,
@@ -2663,7 +2879,8 @@
           "timestamp": 1798067834,
           "bits": "0x1e0ebec9",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384495487,
@@ -2675,7 +2892,8 @@
           "timestamp": 1798067763,
           "bits": "0x1e0f2aa3",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384495035,
@@ -2687,7 +2905,8 @@
           "timestamp": 1798067658,
           "bits": "0x1e0db7ef",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384494583,
@@ -2699,7 +2918,8 @@
           "timestamp": 1798067481,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384494130,
@@ -2711,7 +2931,8 @@
           "timestamp": 1798067438,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384493676,
@@ -2723,7 +2944,8 @@
           "timestamp": 1798067263,
           "bits": "0x1e0cfede",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384493223,
@@ -2735,7 +2957,8 @@
           "timestamp": 1798067002,
           "bits": "0x1e0de572",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384492770,
@@ -2747,7 +2970,8 @@
           "timestamp": 1798066917,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384492317,
@@ -2759,7 +2983,8 @@
           "timestamp": 1798066868,
           "bits": "0x1e0bfedb",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384491864,
@@ -2771,7 +2996,8 @@
           "timestamp": 1798066389,
           "bits": "0x1e0ba67d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384491411,
@@ -2783,7 +3009,8 @@
           "timestamp": 1798066253,
           "bits": "0x1e09ec4b",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384490958,
@@ -2795,7 +3022,8 @@
           "timestamp": 1798066039,
           "bits": "0x1e0c430a",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384490506,
@@ -2807,7 +3035,8 @@
           "timestamp": 1798066022,
           "bits": "0x1e0d8a6d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384490052,
@@ -2819,7 +3048,8 @@
           "timestamp": 1798065953,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384489600,
@@ -2831,7 +3061,8 @@
           "timestamp": 1798065916,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384489147,
@@ -2843,7 +3074,8 @@
           "timestamp": 1798065647,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384488695,
@@ -2855,7 +3087,8 @@
           "timestamp": 1798065473,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384488243,
@@ -2867,7 +3100,8 @@
           "timestamp": 1798064848,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384487790,
@@ -2879,7 +3113,8 @@
           "timestamp": 1798064857,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384487338,
@@ -2891,7 +3126,8 @@
           "timestamp": 1798064702,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384486886,
@@ -2903,7 +3139,8 @@
           "timestamp": 1798064191,
           "bits": "0x1e0f425d",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384486433,
@@ -2915,7 +3152,8 @@
           "timestamp": 1798063779,
           "bits": "0x1e0e037a",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384485979,
@@ -2927,7 +3165,8 @@
           "timestamp": 1798063611,
           "bits": "0x1e0ea313",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         },
         {
           "offset": 384485526,
@@ -2939,7 +3178,8 @@
           "timestamp": 1798063514,
           "bits": "0x1e0fffff",
           "nonce": 0,
-          "size_anomaly": false
+          "size_anomaly": false,
+          "orphan": false
         }
       ],
       "name": "BitconnectX",

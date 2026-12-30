@@ -115,13 +115,41 @@ def format_map(mapping: Dict[str, Any], prefix: str = "") -> str:
     return ", ".join(f"`{prefix}{k}` ({v})" for k, v in items)
 
 
+def block_timing(ticker: str, generated_at: str) -> Dict[str, Any]:
+    """Age of the newest block, and this chain's own recent gaps to judge it by."""
+    path = REPO_ROOT / "block-explorer" / "data" / f"headers-{ticker.lower()}.jsonl"
+    summary_path = REPO_ROOT / "block-explorer" / "data" / "summary.json"
+    try:
+        chain = json.loads(summary_path.read_text(encoding="utf-8"))["chains"][ticker]
+        if not chain.get("synced"):
+            return {}
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        times = [_epoch(r["timestamp_utc"]) for r in rows]
+        now = _epoch(generated_at)
+    except (OSError, KeyError, TypeError, ValueError):
+        return {}
+    gaps = sorted(b - a for a, b in zip(times, times[1:]))
+    if len(gaps) < 100:
+        return {}
+    return {
+        "last_block_time_utc": rows[-1]["timestamp_utc"],
+        "last_block_age_seconds": max(0, int(now - times[-1])),
+        "quiet_after_seconds": int(gaps[int(0.99 * (len(gaps) - 1))]),
+        "stalled_after_seconds": int(gaps[-1]),
+    }
+
+
+def _epoch(stamp: str) -> float:
+    return datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()
+
+
 def evaluate_alerts(
     reachable: int,
     relay_verified_count: int,
     consensus_height: int,
     best_height: int,
     height_dist: Dict[str, Any],
-    prev_tip: int,
+    timing: Dict[str, Any],
 ) -> List[str]:
     alerts: List[str] = []
     if reachable == 0:
@@ -146,9 +174,10 @@ def evaluate_alerts(
                 f"CHAIN_SPLIT_WARNING: {round(minority_share * 100)}% of reachable nodes report a non-consensus block height."
             )
 
-    if prev_tip > 0 and consensus_height > 0 and consensus_height == prev_tip:
+    if timing and timing["last_block_age_seconds"] > timing["stalled_after_seconds"]:
         alerts.append(
-            f"STALLED_TIP_NOTICE: Consensus block height remained at {consensus_height:,} since previous sweep."
+            f"STALLED_TIP_NOTICE: No new block for {timing['last_block_age_seconds'] / 3600:.1f} hours, "
+            "longer than any gap in the recent blocks."
         )
 
     return alerts
@@ -211,18 +240,21 @@ def main() -> None:
             else 0
         )
 
+        timing = block_timing(ticker, generated_at)
         alerts = evaluate_alerts(
             reachable=reachable,
             relay_verified_count=relay_verified_count,
             consensus_height=consensus_height,
             best_height=best_height,
             height_dist=height_dist,
-            prev_tip=prev_tip,
+            timing=timing,
         )
 
         non_stall_alerts = [a for a in alerts if not a.startswith("STALLED_TIP_NOTICE:")]
 
-        if reachable >= 2 and consensus_height > 0 and not non_stall_alerts:
+        if reachable >= 1 and len(non_stall_alerts) < len(alerts):
+            state, badge_color, label = "STALLED", "red", "Stalled"
+        elif reachable >= 2 and consensus_height > 0 and not non_stall_alerts:
             state, badge_color, label = "ONLINE", "brightgreen", "Online"
         elif reachable >= 1 and consensus_height > 0:
             state, badge_color, label = "DEGRADED", "yellow", "Degraded"
@@ -254,6 +286,7 @@ def main() -> None:
             "client_versions": client_versions,
             "public_opt_in_count": len(opt_in_peers),
             "alerts": alerts,
+            **timing,
         }
 
         history_chains[ticker] = {
