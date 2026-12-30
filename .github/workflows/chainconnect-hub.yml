@@ -639,6 +639,10 @@ jobs:
               <h1>chainConnect<span class="bcc">.network</span></h1>
               <div class="sub">Zero-wallet, privacy-preserving tools for <span class="bcc">BCC</span> &amp; <span class="bccx">BCCX</span></div>
               <div class="grid">
+                <a class="card" href="./deck/">
+                  <h2>Deck (preview)</h2>
+                  <p>Both chains side by side, with header checks in your browser and a time machine.</p>
+                </a>
                 <a class="card" href="./mesh/">
                   <h2>MeshPress</h2>
                   <p>Live dual-chain telemetry, consensus tips, reachability, and relay latencies.</p>
