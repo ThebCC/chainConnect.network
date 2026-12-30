@@ -1,8 +1,8 @@
 # chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor
 
-![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430594-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Degraded-yellow?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656040-FF6B00?style=flat-square)
+![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430639-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Degraded-yellow?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656040-FF6B00?style=flat-square)
 
-**Last Automated Sweep (UTC):** `2026-12-30T00:16:15Z` *(runs every 6 hours via GitHub Actions)*
+**Last Automated Sweep (UTC):** `2026-12-30T05:23:18Z` *(runs every 6 hours via GitHub Actions)*
 
 > **Privacy Guarantee:** Tracks non-identifying network vitals only (chain-tip consensus, IPv4/IPv6/Tor transport counts, and protocol versions). Zero residential IP addresses are ever logged or published.
 
@@ -13,9 +13,9 @@
 | Metric | Original BitconnectCoin (`BCC`) | BitconnectX (`BCCX`) |
 | :--- | :--- | :--- |
 | **Network Status** | `ONLINE` | `DEGRADED` |
-| **Consensus Chain Tip / Best Tip** | `2,430,594` / `2,430,594` | `656,040` / `656,040` |
-| **Blocks Advanced (vs. Prior Sweep)** | `+1` | `+0` |
-| **Reachable / Probed Nodes** | `2 / 14` | `1 / 5` |
+| **Consensus Chain Tip / Best Tip** | `2,430,639` / `2,430,639` | `656,040` / `656,040` |
+| **Blocks Advanced (vs. Prior Sweep)** | `+45` | `+0` |
+| **Reachable / Probed Nodes** | `2 / 18` | `1 / 5` |
 | **Verified Relay Probes** | `2` | `2` |
 | **Transport Breakdown (IPv4 / IPv6 / .onion)** | `2` / `0` / `0` | `1` / `0` / `0` |
 | **Protocol Versions** | `v60013` (2) | `v60013` (1) |
@@ -34,8 +34,8 @@
 
 | Chain | Port | Best Height | Verified Endpoints | Latency (ms) |
 | :--- | :--- | :--- | :--- | :--- |
-| `BCC` | `9239` | `2,430,594` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=77.6`, `144.202.27.52:9239=15.1` |
-| `BCCX` | `33089` | `656,040` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=78.1`, `144.202.27.52:33089=15.2` |
+| `BCC` | `9239` | `2,430,639` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=81.7`, `144.202.27.52:9239=15.2` |
+| `BCCX` | `33089` | `656,040` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=83.6`, `144.202.27.52:33089=15.4` |
 
 ---
 
@@ -43,6 +43,7 @@
 
 | Sweep Timestamp (UTC) | BCC Chain Tip | BCC Reachable | BCCX Chain Tip | BCCX Reachable |
 | :--- | :--- | :--- | :--- | :--- |
+| `2026-12-30T05:23:18Z` | `2,430,639` | `2` | `656,040` | `1` |
 | `2026-12-30T00:16:15Z` | `2,430,594` | `2` | `656,040` | `1` |
 | `2026-12-30T00:09:06Z` | `2,430,593` | `1` | `656,040` | `0` |
 | `2026-12-29T23:26:25Z` | `2,430,587` | `3` | `656,040` | `1` |
@@ -52,7 +53,6 @@
 | `2026-12-29T14:40:48Z` | `2,430,499` | `2` | `656,040` | `1` |
 | `2026-12-29T01:33:35Z` | `2,430,365` | `2` | `656,034` | `1` |
 | `2026-12-28T15:47:50Z` | `2,430,281` | `3` | `656,030` | `1` |
-| `2026-12-28T11:56:26Z` | `2,430,256` | `2` | `656,029` | `1` |
 
 ---
 

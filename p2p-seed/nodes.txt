@@ -1,4 +1,4 @@
-# chainConnect.network - Verified Active Seed Endpoints (2026-12-30T00:16:15Z)
+# chainConnect.network - Verified Active Seed Endpoints (2026-12-30T05:23:18Z)
 # Paste into bitconnect.conf or bitconnectx.conf
 # Node operators: add `uacomment=chainconnect-public` to opt into public listing.
 
