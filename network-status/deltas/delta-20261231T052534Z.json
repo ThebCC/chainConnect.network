@@ -1,0 +1,21 @@
+{
+  "generated_at_utc": "2026-12-31T05:25:34Z",
+  "previous_timestamp_utc": "2026-12-30T23:22:08Z",
+  "current_timestamp_utc": "2026-12-31T05:25:20Z",
+  "chains": {
+    "BCC": {
+      "prev_tip": 2430801,
+      "curr_tip": 2430844,
+      "prev_reachable": 3,
+      "curr_reachable": 1,
+      "status": "DEGRADED"
+    },
+    "BCCX": {
+      "prev_tip": 656047,
+      "curr_tip": 656051,
+      "prev_reachable": 0,
+      "curr_reachable": 1,
+      "status": "DEGRADED"
+    }
+  }
+}
