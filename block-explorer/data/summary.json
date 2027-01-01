@@ -1,24 +1,24 @@
 {
-  "generated_at_utc": "2027-01-01T05:46:33Z",
+  "generated_at_utc": "2027-01-01T14:39:33Z",
   "privacy": "Public P2P header sync only; zero wallet/dat access, zero IP retention.",
   "chains": {
     "BCC": {
       "count": 2000,
       "source_endpoint": "chainconnect.network:9239",
       "synced": true,
-      "peer_height": 2430931,
-      "tip_height": 2430931,
-      "latest_hash": "46ed5c686f4dea4a2e79d58237fe82ff06ee1ce0eee1ce69abf8aaaf01919cfc",
-      "latest_timestamp_utc": "2027-01-01T05:37:12Z"
+      "peer_height": 2430960,
+      "tip_height": 2430960,
+      "latest_hash": "a998ea9769b155250ea1a85cc454588fa885c158689182a8d624fd16f7be55ed",
+      "latest_timestamp_utc": "2027-01-01T14:32:47Z"
     },
     "BCCX": {
       "count": 2000,
       "source_endpoint": "chainconnect.network:33089",
       "synced": true,
-      "peer_height": 656064,
-      "tip_height": 656064,
-      "latest_hash": "e0e4769bec68160253b0463a4680c2277ef0322cee193a11924ddb7f1244d5c1",
-      "latest_timestamp_utc": "2027-01-01T05:07:41Z"
+      "peer_height": 656067,
+      "tip_height": 656067,
+      "latest_hash": "eb2574630180b7473f41e46de1b9b979102daddd3637986474ae04cebd592840",
+      "latest_timestamp_utc": "2027-01-01T13:07:57Z"
     }
   }
 }
