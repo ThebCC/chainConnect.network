@@ -1,8 +1,8 @@
 # chainConnect.network - Live Network Health & Chain-Tip Consensus Monitor
 
-![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430915-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Relay%20Only-orange?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656059-FF6B00?style=flat-square)
+![BCC Status](https://img.shields.io/badge/BCC%20Mainnet-Online-brightgreen?style=flat-square) ![BCC Tip](https://img.shields.io/badge/BCC%20Tip-2430931-F7931A?style=flat-square) ![BCCX Status](https://img.shields.io/badge/BCCX%20Mainnet-Degraded-yellow?style=flat-square) ![BCCX Tip](https://img.shields.io/badge/BCCX%20Tip-656064-FF6B00?style=flat-square)
 
-**Last Automated Sweep (UTC):** `2026-12-31T23:14:54Z` *(runs every 6 hours via GitHub Actions)*
+**Last Automated Sweep (UTC):** `2027-01-01T05:46:22Z` *(runs every 6 hours via GitHub Actions)*
 
 > **Privacy Guarantee:** Tracks non-identifying network vitals only (chain-tip consensus, IPv4/IPv6/Tor transport counts, and protocol versions). Zero residential IP addresses are ever logged or published.
 
@@ -12,21 +12,21 @@
 
 | Metric | Original BitconnectCoin (`BCC`) | BitconnectX (`BCCX`) |
 | :--- | :--- | :--- |
-| **Network Status** | `ONLINE` | `RELAY_ONLY` |
-| **Consensus Chain Tip / Best Tip** | `2,430,915` / `2,430,915` | `656,059` / `656,059` |
-| **Blocks Advanced (vs. Prior Sweep)** | `+36` | `+6` |
-| **Reachable / Probed Nodes** | `2 / 14` | `0 / 3` |
-| **Verified Relay Probes** | `2` | `1` |
-| **Transport Breakdown (IPv4 / IPv6 / .onion)** | `2` / `0` / `0` | `0` / `0` / `0` |
-| **Protocol Versions** | `v60013` (2) | _None reported_ |
-| **Observed Client User Agents** | `Satoshi:1.1.0` (2) | _None reported_ |
+| **Network Status** | `ONLINE` | `DEGRADED` |
+| **Consensus Chain Tip / Best Tip** | `2,430,931` / `2,430,931` | `656,064` / `656,064` |
+| **Blocks Advanced (vs. Prior Sweep)** | `+16` | `+5` |
+| **Reachable / Probed Nodes** | `3 / 13` | `1 / 4` |
+| **Verified Relay Probes** | `2` | `2` |
+| **Transport Breakdown (IPv4 / IPv6 / .onion)** | `3` / `0` / `0` | `1` / `0` / `0` |
+| **Protocol Versions** | `v60013` (3) | `v60013` (1) |
+| **Observed Client User Agents** | `Satoshi:1.1.0` (2), `Satoshi:1.0.0` (1) | `Satoshi:1.0.0` (1) |
 | **Public Opt-In Seed Nodes** | `0` | `0` |
 | **Mainnet P2P Port / Magic** | `9239` / `32 5e 6f 86` | `33089` / `b8 08 72 09` |
 
 ### Active Consensus & Stall Alerts
 
 - **`BCC`:** No chain splits or stalled-tip alerts detected.
-- **`BCCX`:** CRAWLER_EMPTY_RELAY_OK: 0 clearnet crawler peers responded, but 1 relay probe(s) verified.
+- **`BCCX`:** No chain splits or stalled-tip alerts detected.
 
 ---
 
@@ -34,8 +34,8 @@
 
 | Chain | Port | Best Height | Verified Endpoints | Latency (ms) |
 | :--- | :--- | :--- | :--- | :--- |
-| `BCC` | `9239` | `2,430,915` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=92.2`, `144.202.27.52:9239=12.0` |
-| `BCCX` | `33089` | `656,059` | `144.202.27.52:33089` | `144.202.27.52:33089=17.8` |
+| `BCC` | `9239` | `2,430,931` | `144.202.27.52:9239`, `chainconnect.network:9239` | `chainconnect.network:9239=82.4`, `144.202.27.52:9239=13.8` |
+| `BCCX` | `33089` | `656,064` | `144.202.27.52:33089`, `chainconnect.network:33089` | `chainconnect.network:33089=89.3`, `144.202.27.52:33089=21.0` |
 
 ---
 
@@ -43,6 +43,7 @@
 
 | Sweep Timestamp (UTC) | BCC Chain Tip | BCC Reachable | BCCX Chain Tip | BCCX Reachable |
 | :--- | :--- | :--- | :--- | :--- |
+| `2027-01-01T05:46:22Z` | `2,430,931` | `3` | `656,064` | `1` |
 | `2026-12-31T23:14:54Z` | `2,430,915` | `2` | `656,059` | `0` |
 | `2026-12-31T13:59:56Z` | `2,430,879` | `2` | `656,053` | `0` |
 | `2026-12-31T05:25:20Z` | `2,430,844` | `1` | `656,051` | `1` |
@@ -52,7 +53,6 @@
 | `2026-12-30T00:16:15Z` | `2,430,594` | `2` | `656,040` | `1` |
 | `2026-12-30T00:09:06Z` | `2,430,593` | `1` | `656,040` | `0` |
 | `2026-12-29T23:26:25Z` | `2,430,587` | `3` | `656,040` | `1` |
-| `2026-12-29T23:24:15Z` | `2,430,587` | `2` | `656,040` | `1` |
 
 ---
 

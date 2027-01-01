@@ -2,7 +2,7 @@
   "service": "chainConnect.network",
   "version": "1.2.1",
   "privacy_policy": "Zero non-opt-in IP retention. Public listing requires uacomment=chainconnect-public.",
-  "generated_at_utc": "2026-12-31T23:14:54Z",
+  "generated_at_utc": "2027-01-01T05:46:22Z",
   "chains": {
     "BCC": {
       "name": "BitconnectCoin",
@@ -10,23 +10,24 @@
       "port": 9239,
       "protocol_version": 60013,
       "magic": "325e6f86",
-      "probed_count": 14,
-      "reachable_count": 2,
-      "consensus_height": 2430915,
-      "best_height": 2430915,
+      "probed_count": 13,
+      "reachable_count": 3,
+      "consensus_height": 2430931,
+      "best_height": 2430931,
       "height_distribution": {
-        "2430915": 2
+        "2430931": 3
       },
       "transport_breakdown": {
-        "ipv4_reachable": 2,
+        "ipv4_reachable": 3,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
       "protocol_versions": {
-        "60013": 2
+        "60013": 3
       },
       "client_versions": {
-        "Satoshi:1.1.0": 2
+        "Satoshi:1.1.0": 2,
+        "Satoshi:1.0.0": 1
       },
       "public_opt_in_peers": [],
       "stage_summary": {
@@ -50,18 +51,24 @@
       "port": 33089,
       "protocol_version": 60013,
       "magic": "b8087209",
-      "probed_count": 3,
-      "reachable_count": 0,
-      "consensus_height": 0,
-      "best_height": 0,
-      "height_distribution": {},
+      "probed_count": 4,
+      "reachable_count": 1,
+      "consensus_height": 656064,
+      "best_height": 656064,
+      "height_distribution": {
+        "656064": 1
+      },
       "transport_breakdown": {
-        "ipv4_reachable": 0,
+        "ipv4_reachable": 1,
         "ipv6_reachable": 0,
         "onion_advertised": 0
       },
-      "protocol_versions": {},
-      "client_versions": {},
+      "protocol_versions": {
+        "60013": 1
+      },
+      "client_versions": {
+        "Satoshi:1.0.0": 1
+      },
       "public_opt_in_peers": [],
       "stage_summary": {
         "dns_ok": 2,
@@ -72,10 +79,10 @@
         "ipv6_open": 0,
         "ipv6_runner_no_ipv6": 0,
         "ipv6_timeout": 0,
-        "handshake_ok": 0,
+        "handshake_ok": 1,
         "handshake_eof": 0,
         "handshake_magic_mismatch": 0,
-        "handshake_protocol_timeout": 1
+        "handshake_protocol_timeout": 0
       }
     }
   }
