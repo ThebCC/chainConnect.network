@@ -1,6 +1,6 @@
 {
   "service": "chainConnect.network/control-plane",
-  "generated_at_utc": "2027-01-01T23:21:08Z",
+  "generated_at_utc": "2027-01-02T05:13:46Z",
   "guard_skipped_zero_peer_overwrite": {
     "BCC": false,
     "BCCX": false
@@ -8,58 +8,58 @@
   "files": [
     {
       "path": "p2p-seed/peers.json",
-      "sha256": "3022a1dea26fdc3645ba1a732d14f4f9129e4f4754a0f8b683f6b6250b11d09d",
+      "sha256": "751a3ca9109d27c732a9fd0bfee5d101ede4f2023e9153d341cf2b43bf92cb4a",
       "size_bytes": 2242,
-      "mtime_utc": "2027-01-01T23:21:03Z",
+      "mtime_utc": "2027-01-02T05:13:42Z",
       "age_hours": 0.0
     },
     {
       "path": "p2p-seed/peers-bcc.dat",
-      "sha256": "4c94fb843aaa82469a4a2b5bad240556b7af364d2d2cd5d7e29e10340e749b72",
+      "sha256": "7d401deabaf756aead9aea6b5ba15a44f31dd0e2f3e22d370bdb3183a5b57cb0",
       "size_bytes": 216,
-      "mtime_utc": "2027-01-01T23:21:03Z",
+      "mtime_utc": "2027-01-02T05:13:42Z",
       "age_hours": 0.0
     },
     {
       "path": "p2p-seed/peers-bccx.dat",
-      "sha256": "80c7ecd87262d63057e3fa454578f457ef9126fa2307d4ed3278dab5b9f81f0e",
+      "sha256": "922ebabad0bc7006ef5adb8d73df49bf15c6bb61d9274c8a953c80b1444d57dc",
       "size_bytes": 216,
-      "mtime_utc": "2027-01-01T23:21:03Z",
+      "mtime_utc": "2027-01-02T05:13:42Z",
       "age_hours": 0.0
     },
     {
       "path": "p2p-seed/SHA256SUMS",
-      "sha256": "a367db4d5b31f30e75345996b9bb6d0c59e0bec9a590bd4aa0f3afc4d5b661f3",
+      "sha256": "6bed9de4aa86c3c3653415d3a3655bbac223d2888597c9817d617a2d44bc406d",
       "size_bytes": 161,
-      "mtime_utc": "2027-01-01T23:21:03Z",
+      "mtime_utc": "2027-01-02T05:13:42Z",
       "age_hours": 0.0
     },
     {
       "path": "network-status/health.json",
-      "sha256": "6ed97f43456add033565719dcb91b3ef8ebfcd6477d9c74f99b10fbbffb31283",
-      "size_bytes": 16201,
-      "mtime_utc": "2027-01-01T23:21:08Z",
+      "sha256": "2c2f9b840090a719fb2e4d0e67c41cec65457744f543e59cf8b2774dc7f17b44",
+      "size_bytes": 16274,
+      "mtime_utc": "2027-01-02T05:13:46Z",
       "age_hours": 0.0
     },
     {
       "path": "network-status/connections.json",
-      "sha256": "01f5890f364ff64af8f119d2a5d7915c5b27918b416fec70d0325d28e76711b0",
-      "size_bytes": 2128,
-      "mtime_utc": "2027-01-01T23:21:08Z",
+      "sha256": "159d3409e8ada89613954d1480f72f5d7551b3aba1d4f302b616eaafb8d41f8b",
+      "size_bytes": 2127,
+      "mtime_utc": "2027-01-02T05:13:46Z",
       "age_hours": 0.0
     },
     {
       "path": "network-status/history.jsonl",
-      "sha256": "e0056f6bb934e1472e677026c60cadfcd92a2dad5f94456cb11be8424b08c7ad",
-      "size_bytes": 8229,
-      "mtime_utc": "2027-01-01T23:21:08Z",
+      "sha256": "00255e5a906515e2079fd6084bc2c3bdc814d952fefc8ccb825539b370a9ff46",
+      "size_bytes": 8574,
+      "mtime_utc": "2027-01-02T05:13:46Z",
       "age_hours": 0.0
     },
     {
       "path": "block-explorer/data/summary.json",
-      "sha256": "ed8104687f6d6cb8981f7e771ef489fd7cc8fe371b2335e4be39013ce132849c",
+      "sha256": "4e02806ec8b27ddcf5857c25c901ab41ed67674ad931b2932fb931acd16abba4",
       "size_bytes": 791,
-      "mtime_utc": "2027-01-01T23:21:06Z",
+      "mtime_utc": "2027-01-02T05:13:44Z",
       "age_hours": 0.0
     }
   ]
